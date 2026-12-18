@@ -1,0 +1,109 @@
+//
+//  MGHolidayAlarmTests.swift
+//  MGHolidayAlarmTests
+//
+//  Created by 刘远明 on 2026/12/18.
+//
+
+import Foundation
+import Testing
+@testable import MGHolidayAlarm
+
+@MainActor
+struct MGHolidayAlarmTests {
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Asia/Shanghai")!
+        return calendar
+    }
+
+    private func date(_ year: Int, _ month: Int, _ day: Int, hour: Int = 0, minute: Int = 0) -> Date {
+        calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))!
+    }
+
+    private func date(_ month: Int, _ day: Int, hour: Int = 0, minute: Int = 0) -> Date {
+        date(2026, month, day, hour: hour, minute: minute)
+    }
+
+    private var engine: HolidayEngine {
+        HolidayEngine(datasets: [
+            HolidayDataset(region: .cn, year: 2026, source: "fixture", days: [
+                HolidayRecord(date: "2026-01-01", name: "元旦", isOffDay: true),
+                HolidayRecord(date: "2026-01-04", name: "元旦", isOffDay: false)
+            ]),
+            HolidayDataset(region: .hk, year: 2026, source: "fixture", days: [
+                HolidayRecord(date: "2026-01-04", name: "测试假期", isOffDay: true)
+            ])
+        ], calendar: calendar)
+    }
+
+    @Test func manualOverridesBeatHolidaysAndMakeupWorkdays() {
+        let alarm = SmartAlarm()
+        #expect(engine.decision(on: date(1, 1), alarm: alarm, overrides: ["2026-01-01": .work]).isWorkday)
+        #expect(!engine.decision(on: date(1, 4), alarm: alarm, overrides: ["2026-01-04": .rest]).isWorkday)
+    }
+
+    @Test func makeupSundayRingsAndHolidayThursdayDoesNot() {
+        #expect(engine.decision(on: date(1, 4), alarm: SmartAlarm(), overrides: [:]).isWorkday)
+        #expect(!engine.decision(on: date(1, 1), alarm: SmartAlarm(), overrides: [:]).isWorkday)
+        #expect(!engine.decision(on: date(1, 3), alarm: SmartAlarm(), overrides: [:]).isWorkday)
+    }
+
+    @Test func anyRegionRestWinsOverMakeupWorkday() {
+        var alarm = SmartAlarm()
+        alarm.regions = [.cn, .hk]
+        #expect(!engine.decision(on: date(1, 4), alarm: alarm, overrides: [:]).isWorkday)
+    }
+
+    @Test func disabledHolidayRuleUsesWeeklySchedule() {
+        var alarm = SmartAlarm()
+        alarm.skipsHolidays = false
+        #expect(engine.decision(on: date(1, 1), alarm: alarm, overrides: [:]).isWorkday)
+        #expect(!engine.decision(on: date(1, 4), alarm: alarm, overrides: [:]).isWorkday)
+    }
+
+    @Test func missingYearDoesNotSilentlySchedule() {
+        let alarm = SmartAlarm()
+        #expect(!engine.decision(on: date(2027, 1, 4), alarm: alarm, overrides: [:]).hasCoverage)
+        #expect(engine.occurrences(for: alarm, after: date(2027, 1, 1), overrides: [:]).isEmpty)
+        #expect(engine.occurrences(for: alarm, after: date(2027, 1, 1), overrides: ["2027-01-04": .work]).count == 1)
+    }
+
+    @Test func nextOccurrenceIsStrictlyInFutureAndRespectsLocalTime() throws {
+        let alarm = SmartAlarm()
+        let next = try #require(engine.occurrences(for: alarm, after: date(1, 5, hour: 7, minute: 30), overrides: [:]).first)
+        #expect(next == date(1, 6, hour: 7, minute: 30))
+        #expect(engine.key(for: date(1, 1)) == "2026-01-01")
+    }
+
+    @Test func disabledAlarmHasNoOccurrences() {
+        var alarm = SmartAlarm()
+        alarm.isEnabled = false
+        #expect(engine.occurrences(for: alarm, after: date(1, 1), overrides: [:]).isEmpty)
+    }
+
+    @Test func stableFingerprintIgnoresSetInsertionOrder() {
+        var first = SmartAlarm()
+        first.regions = [.cn, .hk]
+        var second = first
+        second.regions = [.hk, .cn]
+        second.weekdays = [6, 5, 4, 3, 2]
+        #expect(first.schedulingFingerprint == second.schedulingFingerprint)
+        second.minute += 1
+        #expect(first.schedulingFingerprint != second.schedulingFingerprint)
+    }
+
+    @Test func bundledDataHasAllSupportedRegionsAndKnownMakeupDay() throws {
+        let bundled = try HolidayEngine.bundled()
+        for region in HolidayRegion.allCases {
+            #expect(bundled.datasets.contains { $0.region == region && $0.year == 2026 })
+        }
+        #expect(bundled.datasets.first { $0.region == .cn && $0.year == 2026 }?.days.contains {
+            $0.date == "2026-01-04" && !$0.isOffDay
+        } == true)
+        for dataset in bundled.datasets {
+            #expect(!dataset.source.isEmpty)
+            #expect(dataset.days.allSatisfy { $0.date.hasPrefix(String(dataset.year)) })
+        }
+    }
+}

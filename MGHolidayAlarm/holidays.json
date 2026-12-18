@@ -1,0 +1,917 @@
+[
+  {
+    "region": "CN",
+    "year": 2026,
+    "source": "https://www.gov.cn/zhengce/zhengceku/202511/content_7047091.htm",
+    "days": [
+      {
+        "name": "元旦",
+        "date": "2026-01-01",
+        "isOffDay": true
+      },
+      {
+        "name": "元旦",
+        "date": "2026-01-02",
+        "isOffDay": true
+      },
+      {
+        "name": "元旦",
+        "date": "2026-01-03",
+        "isOffDay": true
+      },
+      {
+        "name": "元旦",
+        "date": "2026-01-04",
+        "isOffDay": false
+      },
+      {
+        "name": "春节",
+        "date": "2026-02-14",
+        "isOffDay": false
+      },
+      {
+        "name": "春节",
+        "date": "2026-02-15",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2026-02-16",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2026-02-17",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2026-02-18",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2026-02-19",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2026-02-20",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2026-02-21",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2026-02-22",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2026-02-23",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2026-02-28",
+        "isOffDay": false
+      },
+      {
+        "name": "清明节",
+        "date": "2026-04-04",
+        "isOffDay": true
+      },
+      {
+        "name": "清明节",
+        "date": "2026-04-05",
+        "isOffDay": true
+      },
+      {
+        "name": "清明节",
+        "date": "2026-04-06",
+        "isOffDay": true
+      },
+      {
+        "name": "劳动节",
+        "date": "2026-05-01",
+        "isOffDay": true
+      },
+      {
+        "name": "劳动节",
+        "date": "2026-05-02",
+        "isOffDay": true
+      },
+      {
+        "name": "劳动节",
+        "date": "2026-05-03",
+        "isOffDay": true
+      },
+      {
+        "name": "劳动节",
+        "date": "2026-05-04",
+        "isOffDay": true
+      },
+      {
+        "name": "劳动节",
+        "date": "2026-05-05",
+        "isOffDay": true
+      },
+      {
+        "name": "劳动节",
+        "date": "2026-05-09",
+        "isOffDay": false
+      },
+      {
+        "name": "端午节",
+        "date": "2026-06-19",
+        "isOffDay": true
+      },
+      {
+        "name": "端午节",
+        "date": "2026-06-20",
+        "isOffDay": true
+      },
+      {
+        "name": "端午节",
+        "date": "2026-06-21",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2026-09-20",
+        "isOffDay": false
+      },
+      {
+        "name": "中秋节",
+        "date": "2026-09-25",
+        "isOffDay": true
+      },
+      {
+        "name": "中秋节",
+        "date": "2026-09-26",
+        "isOffDay": true
+      },
+      {
+        "name": "中秋节",
+        "date": "2026-09-27",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2026-10-01",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2026-10-02",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2026-10-03",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2026-10-04",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2026-10-05",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2026-10-06",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2026-10-07",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2026-10-10",
+        "isOffDay": false
+      }
+    ]
+  },
+  {
+    "region": "US",
+    "year": 2026,
+    "source": "https://date.nager.at/api/v3/PublicHolidays/2026/US",
+    "days": [
+      {
+        "date": "2026-01-01",
+        "name": "New Year's Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-01-19",
+        "name": "Martin Luther King, Jr. Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-02-16",
+        "name": "Presidents Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-05-25",
+        "name": "Memorial Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-06-19",
+        "name": "Juneteenth National Independence Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-07-03",
+        "name": "Independence Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-09-07",
+        "name": "Labour Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-11-11",
+        "name": "Veterans Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-11-26",
+        "name": "Thanksgiving Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-12-25",
+        "name": "Christmas Day",
+        "isOffDay": true
+      }
+    ]
+  },
+  {
+    "region": "DE",
+    "year": 2026,
+    "source": "https://date.nager.at/api/v3/PublicHolidays/2026/DE",
+    "days": [
+      {
+        "date": "2026-01-01",
+        "name": "New Year's Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-04-03",
+        "name": "Good Friday",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-04-06",
+        "name": "Easter Monday",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-05-01",
+        "name": "Labour Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-05-14",
+        "name": "Ascension Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-05-25",
+        "name": "Whit Monday",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-10-03",
+        "name": "German Unity Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-12-25",
+        "name": "Christmas Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-12-26",
+        "name": "St. Stephen's Day",
+        "isOffDay": true
+      }
+    ]
+  },
+  {
+    "region": "DE-BY",
+    "year": 2026,
+    "source": "https://date.nager.at/api/v3/PublicHolidays/2026/DE",
+    "days": [
+      {
+        "date": "2026-01-01",
+        "name": "New Year's Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-01-06",
+        "name": "Epiphany",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-04-03",
+        "name": "Good Friday",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-04-06",
+        "name": "Easter Monday",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-05-01",
+        "name": "Labour Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-05-14",
+        "name": "Ascension Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-05-25",
+        "name": "Whit Monday",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-06-04",
+        "name": "Corpus Christi",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-10-03",
+        "name": "German Unity Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-11-01",
+        "name": "All Saints' Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-12-25",
+        "name": "Christmas Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-12-26",
+        "name": "St. Stephen's Day",
+        "isOffDay": true
+      }
+    ]
+  },
+  {
+    "region": "CN",
+    "year": 2027,
+    "source": "https://www.gov.cn/zhengce/zhengceku/202611/content_7085102.htm",
+    "days": [
+      {
+        "name": "元旦",
+        "date": "2027-01-01",
+        "isOffDay": true
+      },
+      {
+        "name": "元旦",
+        "date": "2027-01-02",
+        "isOffDay": true
+      },
+      {
+        "name": "元旦",
+        "date": "2027-01-03",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2027-01-31",
+        "isOffDay": false
+      },
+      {
+        "name": "春节",
+        "date": "2027-02-05",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2027-02-06",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2027-02-07",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2027-02-08",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2027-02-09",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2027-02-10",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2027-02-11",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2027-02-12",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2027-02-13",
+        "isOffDay": true
+      },
+      {
+        "name": "春节",
+        "date": "2027-02-14",
+        "isOffDay": false
+      },
+      {
+        "name": "清明节",
+        "date": "2027-04-03",
+        "isOffDay": true
+      },
+      {
+        "name": "清明节",
+        "date": "2027-04-04",
+        "isOffDay": true
+      },
+      {
+        "name": "清明节",
+        "date": "2027-04-05",
+        "isOffDay": true
+      },
+      {
+        "name": "劳动节",
+        "date": "2027-05-01",
+        "isOffDay": true
+      },
+      {
+        "name": "劳动节",
+        "date": "2027-05-02",
+        "isOffDay": true
+      },
+      {
+        "name": "劳动节",
+        "date": "2027-05-03",
+        "isOffDay": true
+      },
+      {
+        "name": "劳动节",
+        "date": "2027-05-04",
+        "isOffDay": true
+      },
+      {
+        "name": "劳动节",
+        "date": "2027-05-05",
+        "isOffDay": true
+      },
+      {
+        "name": "劳动节",
+        "date": "2027-05-08",
+        "isOffDay": false
+      },
+      {
+        "name": "端午节",
+        "date": "2027-06-09",
+        "isOffDay": true
+      },
+      {
+        "name": "中秋节",
+        "date": "2027-09-15",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2027-09-26",
+        "isOffDay": false
+      },
+      {
+        "name": "国庆节",
+        "date": "2027-10-01",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2027-10-02",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2027-10-03",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2027-10-04",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2027-10-05",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2027-10-06",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2027-10-07",
+        "isOffDay": true
+      },
+      {
+        "name": "国庆节",
+        "date": "2027-10-09",
+        "isOffDay": false
+      }
+    ]
+  },
+  {
+    "region": "US",
+    "year": 2027,
+    "source": "https://date.nager.at/api/v3/PublicHolidays/2027/US",
+    "days": [
+      {
+        "date": "2027-01-01",
+        "name": "New Year's Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-01-18",
+        "name": "Martin Luther King, Jr. Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-02-15",
+        "name": "Presidents Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-05-31",
+        "name": "Memorial Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-06-18",
+        "name": "Juneteenth National Independence Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-07-05",
+        "name": "Independence Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-09-06",
+        "name": "Labour Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-11-11",
+        "name": "Veterans Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-11-25",
+        "name": "Thanksgiving Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-12-24",
+        "name": "Christmas Day",
+        "isOffDay": true
+      }
+    ]
+  },
+  {
+    "region": "DE",
+    "year": 2027,
+    "source": "https://date.nager.at/api/v3/PublicHolidays/2027/DE",
+    "days": [
+      {
+        "date": "2027-01-01",
+        "name": "New Year's Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-03-26",
+        "name": "Good Friday",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-03-29",
+        "name": "Easter Monday",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-05-01",
+        "name": "Labour Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-05-06",
+        "name": "Ascension Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-05-17",
+        "name": "Whit Monday",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-10-03",
+        "name": "German Unity Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-12-25",
+        "name": "Christmas Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-12-26",
+        "name": "St. Stephen's Day",
+        "isOffDay": true
+      }
+    ]
+  },
+  {
+    "region": "DE-BY",
+    "year": 2027,
+    "source": "https://date.nager.at/api/v3/PublicHolidays/2027/DE",
+    "days": [
+      {
+        "date": "2027-01-01",
+        "name": "New Year's Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-01-06",
+        "name": "Epiphany",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-03-26",
+        "name": "Good Friday",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-03-29",
+        "name": "Easter Monday",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-05-01",
+        "name": "Labour Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-05-06",
+        "name": "Ascension Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-05-17",
+        "name": "Whit Monday",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-05-27",
+        "name": "Corpus Christi",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-10-03",
+        "name": "German Unity Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-11-01",
+        "name": "All Saints' Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-12-25",
+        "name": "Christmas Day",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-12-26",
+        "name": "St. Stephen's Day",
+        "isOffDay": true
+      }
+    ]
+  },
+  {
+    "region": "HK",
+    "year": 2026,
+    "source": "https://www.gov.hk/en/about/abouthk/holiday/2026.htm",
+    "days": [
+      {
+        "date": "2026-01-01",
+        "name": "元旦",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-02-17",
+        "name": "农历年初一",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-02-18",
+        "name": "农历年初二",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-02-19",
+        "name": "农历年初三",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-04-03",
+        "name": "耶稣受难节",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-04-04",
+        "name": "耶稣受难节翌日",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-04-06",
+        "name": "清明节补假",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-04-07",
+        "name": "复活节补假",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-05-01",
+        "name": "劳动节",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-05-25",
+        "name": "佛诞补假",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-06-19",
+        "name": "端午节",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-07-01",
+        "name": "香港特别行政区成立纪念日",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-09-26",
+        "name": "中秋节翌日",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-10-01",
+        "name": "国庆日",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-10-19",
+        "name": "重阳节补假",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-12-25",
+        "name": "圣诞节",
+        "isOffDay": true
+      },
+      {
+        "date": "2026-12-26",
+        "name": "圣诞节后首个周日以外的日子",
+        "isOffDay": true
+      }
+    ]
+  },
+  {
+    "region": "HK",
+    "year": 2027,
+    "source": "https://www.gov.hk/en/about/abouthk/holiday/2027.htm",
+    "days": [
+      {
+        "date": "2027-01-01",
+        "name": "元旦",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-02-06",
+        "name": "农历年初一",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-02-08",
+        "name": "农历年初三",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-02-09",
+        "name": "农历年初四",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-03-26",
+        "name": "耶稣受难节",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-03-27",
+        "name": "耶稣受难节翌日",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-03-29",
+        "name": "复活节星期一",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-04-05",
+        "name": "清明节",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-05-01",
+        "name": "劳动节",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-05-13",
+        "name": "佛诞",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-06-09",
+        "name": "端午节",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-07-01",
+        "name": "香港特别行政区成立纪念日",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-09-16",
+        "name": "中秋节翌日",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-10-01",
+        "name": "国庆日",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-10-08",
+        "name": "重阳节",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-12-25",
+        "name": "圣诞节",
+        "isOffDay": true
+      },
+      {
+        "date": "2027-12-27",
+        "name": "圣诞节补假",
+        "isOffDay": true
+      }
+    ]
+  }
+]
