@@ -46,6 +46,7 @@ for year, rows in hk.items():
     datasets.append(dict(region="HK", year=year,
                          source=f"https://www.gov.hk/en/about/abouthk/holiday/{year}.htm",
                          days=[dict(date=f"{year}-{day}", name=name, isOffDay=True) for day, name in rows]))
-output = Path(__file__).resolve().parents[1] / "MGHolidayAlarm" / "holidays.json"
+output = Path(__file__).resolve().parents[1] / "MGHolidayAlarm" / "Shared" / "BundledData" / "holidays.json"
+output.parent.mkdir(parents=True, exist_ok=True)
 output.write_text(json.dumps(datasets, ensure_ascii=False, indent=2) + "\n")
 print(f"Wrote {len(datasets)} region/year datasets to {output}")

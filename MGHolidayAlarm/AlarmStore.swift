@@ -4,8 +4,7 @@ import Observation
 import AlarmKit
 import ActivityKit
 import AVFoundation
-
-struct AlarmDetails: AlarmMetadata { }
+import WidgetKit
 
 struct Ringtone: Codable, Identifiable {
     var id: UUID
@@ -43,10 +42,13 @@ final class AlarmStore {
     private(set) var authorized = false
     private(set) var didVerifySchedule = false
     private(set) var loadFailed = false
+    private(set) var widgetRegion: HolidayRegion = .cn
+    private(set) var widgetSyncError: String?
     var errorMessage: String?
     private var player: AVAudioPlayer?
     private let manager = AlarmManager.shared
     private let fileURL: URL
+    private var handledActionIDs: Set<UUID> = []
 
     var alarms: [SmartAlarm] { state.alarms }
     var overrides: [String: DayOverride] { state.overrides }
@@ -66,6 +68,40 @@ final class AlarmStore {
             errorMessage = "本地数据读取失败，为保护原文件已停止写入：\(error.localizedDescription)"
         }
         authorized = manager.authorizationState == .authorized
+        widgetRegion = HolidayRegion(rawValue: UserDefaults.standard.string(forKey: "widgetHolidayRegion") ?? "CN") ?? .cn
+        handledActionIDs = WidgetShared.read()?.handledActionIDs ?? []
+        if loadFailed { publishWidgetSnapshot() }
+    }
+
+    func setWidgetRegion(_ region: HolidayRegion) {
+        widgetRegion = region
+        UserDefaults.standard.set(region.rawValue, forKey: "widgetHolidayRegion")
+        publishWidgetSnapshot()
+    }
+
+    private func publishWidgetSnapshot() {
+        let outlook = engine.holidayOutlook(region: widgetRegion, from: .now)
+        let snapshot = WidgetSnapshot(updatedAt: .now, timeZoneID: TimeZone.current.identifier,
+            authorized: authorized, verified: didVerifySchedule && !loadFailed,
+            alarms: futureScheduled.map { occurrence in
+                WidgetAlarm(id: occurrence.id, date: occurrence.date,
+                    label: alarms.first { $0.id == occurrence.alarmID }?.label ?? "假日闹钟")
+            }, holidays: outlook.holidays, regionName: widgetRegion.title,
+            holidayCoverageEnd: outlook.coverageEnd, handledActionIDs: handledActionIDs)
+        do {
+            try WidgetShared.write(snapshot)
+            widgetSyncError = nil
+            WidgetCenter.shared.reloadTimelines(ofKind: WidgetShared.kind)
+        } catch {
+            widgetSyncError = "组件数据写入失败，请检查 App Group 签名配置：\(error.localizedDescription)"
+        }
+    }
+
+    func observeSystemAlarms() async {
+        for await _ in manager.alarmUpdates {
+            if Task.isCancelled { return }
+            if !isBusy { await refresh() }
+        }
     }
 
     private func persist() throws {
@@ -102,7 +138,7 @@ final class AlarmStore {
     private func mutate(_ operation: () throws -> Void) async {
         guard !isBusy, !loadFailed else { return }
         isBusy = true
-        defer { isBusy = false }
+        defer { isBusy = false; publishWidgetSnapshot() }
         let previous = state
         do {
             try operation()
@@ -116,7 +152,7 @@ final class AlarmStore {
     func refresh(requestPermission: Bool = false) async {
         guard !isBusy, !loadFailed else { return }
         isBusy = true
-        defer { isBusy = false }
+        defer { isBusy = false; publishWidgetSnapshot() }
         do { try await reconcile(requestPermission: requestPermission) }
         catch { errorMessage = error.localizedDescription }
     }
@@ -132,20 +168,38 @@ final class AlarmStore {
             return
         }
         let now = Date.now
-        let actualIDs = Set(try manager.alarms.map(\.id))
-        state.scheduled.removeAll { !actualIDs.contains($0.id) || $0.date <= now }
+        let observedActions = WidgetShared.actions()
+        let actual = try manager.alarms
+        let actualIDs = Set(actual.map(\.id))
+        let activeIDs = Set(actual.filter { $0.state != .scheduled }.map(\.id))
+        let mirrored = WidgetShared.read()
+        for index in state.scheduled.indices {
+            let id = state.scheduled[index].id
+            guard activeIDs.contains(id) else { continue }
+            let systemDate = Activity<AlarmAttributes<AlarmDetails>>.activities.compactMap { activity -> Date? in
+                guard activity.content.state.alarmID == id,
+                      case .countdown(let countdown) = activity.content.state.mode else { return nil }
+                return countdown.fireDate
+            }.first
+            if let date = systemDate ?? mirrored?.alarms.first(where: { $0.id == id })?.date, date > now {
+                state.scheduled[index].date = date
+            }
+        }
+        state.scheduled.removeAll { !actualIDs.contains($0.id) || ($0.date <= now && !activeIDs.contains($0.id)) }
         let enabled = alarms.filter(\.isEnabled)
         // App policy, not an asserted AlarmKit limit. Divide the budget fairly.
         let perAlarm = max(1, 28 / max(1, enabled.count))
         var desired: [(SmartAlarm, Date, String)] = []
         for alarm in enabled {
-            let fingerprint = alarm.schedulingFingerprint
-            for date in engine.occurrences(for: alarm, after: now, overrides: overrides).prefix(perAlarm) {
+            let fingerprint = "activity-v1|" + alarm.schedulingFingerprint
+            let activeCount = state.scheduled.filter { $0.alarmID == alarm.id && activeIDs.contains($0.id) }.count
+            for date in engine.occurrences(for: alarm, after: now, overrides: overrides).prefix(max(0, perAlarm - activeCount)) {
                 desired.append((alarm, date, fingerprint))
             }
         }
         let keep = state.scheduled.filter { entry in
-            desired.contains { $0.0.id == entry.alarmID && $0.1 == entry.date && $0.2 == entry.fingerprint }
+            (activeIDs.contains(entry.id) && enabled.contains { $0.id == entry.alarmID && "activity-v1|" + $0.schedulingFingerprint == entry.fingerprint }) ||
+                desired.contains { $0.0.id == entry.alarmID && $0.1 == entry.date && $0.2 == entry.fingerprint }
         }
         let keepIDs = Set(keep.map(\.id))
         // AlarmManager exposes only this app's alarms. Remove stale and crash-orphaned entries.
@@ -157,19 +211,27 @@ final class AlarmStore {
             let entry = ScheduledOccurrence(id: UUID(), alarmID: alarm.id, date: date, fingerprint: fingerprint)
             let presentation = AlarmPresentation(alert: AlarmPresentation.Alert(
                 title: LocalizedStringResource(stringLiteral: alarm.label.isEmpty ? "起床时间到了" : alarm.label),
-                stopButton: AlarmButton(text: "停止", textColor: .white, systemImageName: "stop.fill")))
-            let attributes = AlarmAttributes(presentation: presentation, metadata: AlarmDetails(), tintColor: .orange)
+                stopButton: AlarmButton(text: "停止", textColor: .white, systemImageName: "stop.fill"),
+                secondaryButton: AlarmButton(text: "稍后 9 分钟", textColor: .white, systemImageName: "zzz"),
+                secondaryButtonBehavior: .countdown),
+                countdown: AlarmPresentation.Countdown(title: "再休息一会儿"),
+                paused: AlarmPresentation.Paused(title: "闹钟已暂停", resumeButton: AlarmButton(text: "继续", textColor: .white, systemImageName: "play.fill")))
+            let attributes = AlarmAttributes(presentation: presentation,
+                metadata: AlarmDetails(label: alarm.label, scheduledTime: date), tintColor: Color(red: 0.39, green: 0.61, blue: 0.49))
             let ringtone = ringtones.first { $0.id == alarm.soundID }
             if let ringtone, !FileManager.default.fileExists(atPath: Self.soundsDirectory.appending(path: ringtone.filename).path) {
                 throw AlarmAppError.message("铃声文件丢失：\(ringtone.name)，请重新导入或选择系统铃声。")
             }
-            let configuration = AlarmManager.AlarmConfiguration.alarm(
+            let configuration = AlarmManager.AlarmConfiguration(
+                countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: 9 * 60),
                 schedule: .fixed(date), attributes: attributes,
+                secondaryIntent: TrackHolidaySnoozeIntent(alarmID: entry.id, label: alarm.label),
                 sound: ringtone.map { .named($0.filename) } ?? .default)
             _ = try await manager.schedule(id: entry.id, configuration: configuration)
             state.scheduled.append(entry)
             try persist()
         }
+        handledActionIDs = Set(observedActions.map(\.id))
         didVerifySchedule = true
     }
 

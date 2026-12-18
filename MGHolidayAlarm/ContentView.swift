@@ -2,7 +2,7 @@
 //  ContentView.swift
 //  MGHolidayAlarm
 //
-//  Created by 刘远明 on 2026/12/18.
+//  Created by Nicky on 2026/12/18.
 //
 
 import SwiftUI
@@ -10,21 +10,27 @@ import UniformTypeIdentifiers
 
 struct ContentView: View {
     @State private var store = AlarmStore()
+    @State private var selectedTab = 0
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         @Bindable var store = store
-        TabView {
-            Tab("闹钟", systemImage: "alarm.fill") { AlarmListView(store: store) }
-            Tab("日历", systemImage: "calendar") { HolidayCalendarView(store: store) }
-            Tab("铃声", systemImage: "waveform") { RingtoneLibraryView(store: store) }
-            Tab("设置", systemImage: "slider.horizontal.3") { SettingsView(store: store) }
+        TabView(selection: $selectedTab) {
+            Tab("闹钟", systemImage: "alarm.fill", value: 0) { AlarmListView(store: store) }
+            Tab("日历", systemImage: "calendar", value: 1) { HolidayCalendarView(store: store) }
+            Tab("铃声", systemImage: "waveform", value: 2) { RingtoneLibraryView(store: store) }
+            Tab("设置", systemImage: "slider.horizontal.3", value: 3) { SettingsView(store: store) }
         }
         .tint(.orange)
         .alert("需要注意", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })) {
             Button("知道了") { store.errorMessage = nil }
         } message: { Text(store.errorMessage ?? "") }
         .task { await store.refresh() }
+        .task { await store.observeSystemAlarms() }
+        .onOpenURL { url in
+            guard url.scheme == "holidayalarm" else { return }
+            selectedTab = url.host == "calendar" ? 1 : 0
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await store.refresh() } }
             else { store.stopPreview() }
@@ -150,7 +156,7 @@ private struct AlarmEditorView: View {
                         Text("系统默认").tag(UUID?.none)
                         ForEach(store.ringtones) { sound in Text(sound.name).tag(Optional(sound.id)) }
                     }
-                    Text("可先到铃声库导入本地音频。首版不提供贪睡按钮。")
+                    Text("可先到铃声库导入本地音频。响铃时可稍后 9 分钟，贪睡倒计时支持锁屏与灵动岛展示。")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Section("未来响铃 · 规则预览，保存后才排程") {
@@ -173,45 +179,6 @@ private struct AlarmEditorView: View {
             }
             .interactiveDismissDisabled(store.isBusy)
             .disabled(store.isBusy)
-        }
-    }
-}
-
-private struct HolidayCalendarView: View {
-    @Bindable var store: AlarmStore
-    @State private var selected = Date.now
-    @State private var region = HolidayRegion.cn
-    private var template: SmartAlarm { var alarm = SmartAlarm(); alarm.regions = [region]; return alarm }
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    Picker("预览地区", selection: $region) {
-                        ForEach(HolidayRegion.allCases) { Text($0.title).tag($0) }
-                    }
-                    DatePicker("选择日期", selection: $selected, displayedComponents: .date)
-                        .datePickerStyle(.graphical)
-                }
-                Section(selected.formatted(.dateTime.year().month().day().weekday())) {
-                    let decision = store.engine.decision(on: selected, alarm: template, overrides: store.overrides)
-                    Label(decision.isWorkday ? "班 · \(decision.reason)" : "休 · \(decision.reason)",
-                          systemImage: decision.isWorkday ? "briefcase.fill" : "leaf.fill")
-                        .foregroundStyle(decision.isWorkday ? .orange : .green)
-                    if !decision.hasCoverage {
-                        Label("该地区年份暂无数据，仅展示基础作息；智能闹钟不会排程此日期。", systemImage: "exclamationmark.triangle")
-                            .foregroundStyle(.red).font(.footnote)
-                    }
-                    Button("这天休息，所有闹钟不响") { Task { await store.setOverride(.rest, date: selected) } }
-                    Button("这天上班，所有闹钟照常响") { Task { await store.setOverride(.work, date: selected) } }
-                    Button("恢复地区规则", role: .destructive) { Task { await store.setOverride(nil, date: selected) } }
-                }
-                Section {
-                    Text("此处以双休作息预览地区日历。手动覆盖作用于所有闹钟；每个闹钟仍使用自己设定的响铃时间和地区。")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
-            }
-            .navigationTitle("假期日历").disabled(store.isBusy || store.loadFailed)
         }
     }
 }
@@ -277,6 +244,18 @@ private struct SettingsView: View {
                     Text("已登记的系统闹钟由 AlarmKit 管理，不依赖应用后台保活。滚动排程的补充需要重新打开应用，系统后台刷新不能保证执行。")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
+                Section("桌面组件与灵动岛") {
+                    Picker("假期倒计时地区", selection: Binding(get: { store.widgetRegion }, set: { store.setWidgetRegion($0) })) {
+                        ForEach(HolidayRegion.allCases) { Text($0.title).tag($0) }
+                    }
+                    Text("长按桌面 → 添加小组件 → 假日闹钟，选择小号、中号或大号。组件显示下一次已确认排程及假期倒计时，点按可回到对应页面。")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    Text("灵动岛与锁屏活动在系统闹钟的贪睡倒计时阶段显示，不会在数天前一直常驻；需允许实时活动，且设备支持相应展示。组件刷新由系统决定，不用于后台补排。")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    if let error = store.widgetSyncError {
+                        Label(error, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.red)
+                    }
+                }
                 Section("离线数据与来源") {
                     ForEach(HolidayRegion.allCases) { region in
                         VStack(alignment: .leading, spacing: 6) {
@@ -296,7 +275,7 @@ private struct SettingsView: View {
                 }
                 Section("当前版本") {
                     Text("iOS 26+ · 本地优先体验版")
-                    Text("未接入内购、远程数据自动更新、桌面组件、灵动岛或录音。数据保存在本机，不上传音频。")
+                    Text("未接入内购、远程数据自动更新或录音。数据保存在本机与应用共享容器，不上传音频。")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }.navigationTitle("设置")

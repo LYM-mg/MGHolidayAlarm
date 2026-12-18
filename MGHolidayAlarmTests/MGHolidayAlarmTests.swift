@@ -2,7 +2,7 @@
 //  MGHolidayAlarmTests.swift
 //  MGHolidayAlarmTests
 //
-//  Created by 刘远明 on 2026/12/18.
+//  Created by Nicky on 2026/12/18.
 //
 
 import Foundation
