@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "假日鬧鐘";
+"NSAlarmKitUsageDescription" = "依您的工作日與假期規則設定系統鬧鐘，應用未執行時也能提醒。";
+"NSMicrophoneUsageDescription" = "錄製您自己的聲音，並裁剪為鬧鐘鈴聲。";

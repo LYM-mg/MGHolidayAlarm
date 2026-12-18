@@ -1,0 +1,1 @@
+../../MGHolidayAlarm/Shared/Widgets/WidgetSnapshot.swift

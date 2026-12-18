@@ -71,6 +71,7 @@ nonisolated struct WidgetSnapshot: Codable, Sendable {
     var regionName: String
     var holidayCoverageEnd: Date?
     var handledActionIDs: Set<UUID>?
+    var regionCode: String?
 
     func applying(_ actions: [WidgetAlarmAction]) -> WidgetSnapshot {
         var result = self

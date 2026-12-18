@@ -65,7 +65,7 @@ final class AlarmStore {
             }
         } catch {
             loadFailed = true
-            errorMessage = "本地数据读取失败，为保护原文件已停止写入：\(error.localizedDescription)"
+            errorMessage = L10n.format("error.load", error.localizedDescription)
         }
         authorized = manager.authorizationState == .authorized
         widgetRegion = HolidayRegion(rawValue: UserDefaults.standard.string(forKey: "widgetHolidayRegion") ?? "CN") ?? .cn
@@ -87,13 +87,13 @@ final class AlarmStore {
                 WidgetAlarm(id: occurrence.id, date: occurrence.date,
                     label: alarms.first { $0.id == occurrence.alarmID }?.label ?? "假日闹钟")
             }, holidays: outlook.holidays, regionName: widgetRegion.title,
-            holidayCoverageEnd: outlook.coverageEnd, handledActionIDs: handledActionIDs)
+            holidayCoverageEnd: outlook.coverageEnd, handledActionIDs: handledActionIDs, regionCode: widgetRegion.rawValue)
         do {
             try WidgetShared.write(snapshot)
             widgetSyncError = nil
             WidgetCenter.shared.reloadTimelines(ofKind: WidgetShared.kind)
         } catch {
-            widgetSyncError = "组件数据写入失败，请检查 App Group 签名配置：\(error.localizedDescription)"
+            widgetSyncError = L10n.format("error.widget", error.localizedDescription)
         }
     }
 
@@ -105,7 +105,7 @@ final class AlarmStore {
     }
 
     private func persist() throws {
-        guard !loadFailed else { throw AlarmAppError.message("数据读取失败，请先备份并修复本地数据。") }
+        guard !loadFailed else { throw AlarmAppError.message(L10n.tr("数据读取失败，请先备份并修复本地数据。")) }
         try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try JSONEncoder().encode(state).write(to: fileURL, options: .atomic)
     }
@@ -115,7 +115,7 @@ final class AlarmStore {
             if let index = self.state.alarms.firstIndex(where: { $0.id == alarm.id }) {
                 self.state.alarms[index] = alarm
             } else {
-                guard self.state.alarms.count < 8 else { throw AlarmAppError.message("体验版最多保存 8 个闹钟。") }
+                guard self.state.alarms.count < 8 else { throw AlarmAppError.message(L10n.tr("体验版最多保存 8 个闹钟。")) }
                 self.state.alarms.append(alarm)
             }
         }
@@ -145,7 +145,7 @@ final class AlarmStore {
             do { try persist() } catch { state = previous; throw error }
             try await reconcile(requestPermission: state.alarms.contains(where: \.isEnabled))
         } catch {
-            errorMessage = "操作未能全部完成，请检查设置及系统排程后重新同步。\n\(error.localizedDescription)"
+            errorMessage = L10n.format("error.operation", error.localizedDescription)
         }
     }
 
@@ -164,7 +164,7 @@ final class AlarmStore {
         }
         authorized = manager.authorizationState == .authorized
         guard authorized else {
-            if requestPermission { throw AlarmAppError.message("尚未获得闹钟权限，请在系统设置中允许本应用使用闹钟。") }
+            if requestPermission { throw AlarmAppError.message(L10n.tr("尚未获得闹钟权限，请在系统设置中允许本应用使用闹钟。")) }
             return
         }
         let now = Date.now
@@ -191,14 +191,14 @@ final class AlarmStore {
         let perAlarm = max(1, 28 / max(1, enabled.count))
         var desired: [(SmartAlarm, Date, String)] = []
         for alarm in enabled {
-            let fingerprint = "activity-v1|" + alarm.schedulingFingerprint
+            let fingerprint = "activity-v2|" + L10n.language + "|" + alarm.schedulingFingerprint
             let activeCount = state.scheduled.filter { $0.alarmID == alarm.id && activeIDs.contains($0.id) }.count
             for date in engine.occurrences(for: alarm, after: now, overrides: overrides).prefix(max(0, perAlarm - activeCount)) {
                 desired.append((alarm, date, fingerprint))
             }
         }
         let keep = state.scheduled.filter { entry in
-            (activeIDs.contains(entry.id) && enabled.contains { $0.id == entry.alarmID && "activity-v1|" + $0.schedulingFingerprint == entry.fingerprint }) ||
+            (activeIDs.contains(entry.id) && enabled.contains { $0.id == entry.alarmID }) ||
                 desired.contains { $0.0.id == entry.alarmID && $0.1 == entry.date && $0.2 == entry.fingerprint }
         }
         let keepIDs = Set(keep.map(\.id))
@@ -210,22 +210,20 @@ final class AlarmStore {
             if state.scheduled.contains(where: { $0.alarmID == alarm.id && $0.date == date && $0.fingerprint == fingerprint }) { continue }
             let entry = ScheduledOccurrence(id: UUID(), alarmID: alarm.id, date: date, fingerprint: fingerprint)
             let presentation = AlarmPresentation(alert: AlarmPresentation.Alert(
-                title: LocalizedStringResource(stringLiteral: alarm.label.isEmpty ? "起床时间到了" : alarm.label),
-                stopButton: AlarmButton(text: "停止", textColor: .white, systemImageName: "stop.fill"),
-                secondaryButton: AlarmButton(text: "稍后 9 分钟", textColor: .white, systemImageName: "zzz"),
+                title: LocalizedStringResource(stringLiteral: alarm.label.isEmpty ? L10n.tr("起床时间到了") : alarm.label),
+                stopButton: AlarmButton(text: L10n.resource("停止"), textColor: .white, systemImageName: "stop.fill"),
+                secondaryButton: AlarmButton(text: LocalizedStringResource(stringLiteral: L10n.format("snooze.button", alarm.effectiveSnoozeMinutes)), textColor: .white, systemImageName: "zzz"),
                 secondaryButtonBehavior: .countdown),
-                countdown: AlarmPresentation.Countdown(title: "再休息一会儿"),
-                paused: AlarmPresentation.Paused(title: "闹钟已暂停", resumeButton: AlarmButton(text: "继续", textColor: .white, systemImageName: "play.fill")))
+                countdown: AlarmPresentation.Countdown(title: L10n.resource("再休息一会儿")),
+                paused: AlarmPresentation.Paused(title: L10n.resource("闹钟已暂停"), resumeButton: AlarmButton(text: L10n.resource("继续"), textColor: .white, systemImageName: "play.fill")))
             let attributes = AlarmAttributes(presentation: presentation,
                 metadata: AlarmDetails(label: alarm.label, scheduledTime: date), tintColor: Color(red: 0.39, green: 0.61, blue: 0.49))
             let ringtone = ringtones.first { $0.id == alarm.soundID }
-            if let ringtone, !FileManager.default.fileExists(atPath: Self.soundsDirectory.appending(path: ringtone.filename).path) {
-                throw AlarmAppError.message("铃声文件丢失：\(ringtone.name)，请重新导入或选择系统铃声。")
-            }
+            if let ringtone { _ = try AudioProcessor.ensureAvailable(ringtone.filename) }
             let configuration = AlarmManager.AlarmConfiguration(
-                countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: 9 * 60),
+                countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: TimeInterval(alarm.effectiveSnoozeMinutes * 60)),
                 schedule: .fixed(date), attributes: attributes,
-                secondaryIntent: TrackHolidaySnoozeIntent(alarmID: entry.id, label: alarm.label),
+                secondaryIntent: TrackHolidaySnoozeIntent(alarmID: entry.id, label: alarm.label, minutes: alarm.effectiveSnoozeMinutes),
                 sound: ringtone.map { .named($0.filename) } ?? .default)
             _ = try await manager.schedule(id: entry.id, configuration: configuration)
             state.scheduled.append(entry)
@@ -237,44 +235,25 @@ final class AlarmStore {
 
     static var soundsDirectory: URL { URL.libraryDirectory.appending(path: "Sounds", directoryHint: .isDirectory) }
 
-    func importAudio(url: URL, start: Double, duration: Double) {
-        guard !loadFailed, !isBusy else { return }
-        let access = url.startAccessingSecurityScopedResource()
-        defer { if access { url.stopAccessingSecurityScopedResource() } }
+    func saveImportedAudio(url: URL, name: String, start: Double, duration: Double, total: Double) async -> Bool {
+        guard !loadFailed, !isBusy else { return false }
+        isBusy = true
+        defer { isBusy = false }
         let id = UUID()
         let filename = "\(id.uuidString).caf"
-        let destination = Self.soundsDirectory.appending(path: filename)
         do {
-            let input = try AVAudioFile(forReading: url)
-            let format = input.processingFormat
-            let available = Double(input.length) / format.sampleRate
-            guard start.isFinite, duration.isFinite, start >= 0, start < available, duration > 0 else {
-                throw AlarmAppError.message("裁剪起点必须小于音频总时长。")
-            }
-            let seconds = min(30, duration, available - start)
-            try FileManager.default.createDirectory(at: Self.soundsDirectory, withIntermediateDirectories: true)
-            let settings: [String: Any] = [AVFormatIDKey: kAudioFormatLinearPCM,
-                AVSampleRateKey: format.sampleRate, AVNumberOfChannelsKey: format.channelCount,
-                AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false]
-            let output = try AVAudioFile(forWriting: destination, settings: settings,
-                                         commonFormat: format.commonFormat, interleaved: format.isInterleaved)
-            guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 4096) else {
-                throw AlarmAppError.message("无法创建音频缓冲区。")
-            }
-            input.framePosition = AVAudioFramePosition(start * format.sampleRate)
-            var remaining = AVAudioFramePosition(seconds * format.sampleRate)
-            while remaining > 0 {
-                try input.read(into: buffer, frameCount: AVAudioFrameCount(min(remaining, 4096)))
-                guard buffer.frameLength > 0 else { break }
-                try output.write(from: buffer)
-                remaining -= AVAudioFramePosition(buffer.frameLength)
-            }
-            state.ringtones.append(Ringtone(id: id, name: url.deletingPathExtension().lastPathComponent,
+            let seconds = try await Task.detached(priority: .userInitiated) {
+                try await AudioProcessor.export(url, start: start, duration: duration, total: total, filename: filename)
+            }.value
+            state.ringtones.append(Ringtone(id: id, name: name.isEmpty ? L10n.tr("自定义铃声") : name,
                                             filename: filename, duration: seconds))
             do { try persist() } catch { state.ringtones.removeAll { $0.id == id }; throw error }
+            return true
         } catch {
-            try? FileManager.default.removeItem(at: destination)
-            errorMessage = "音频导入失败（不支持 DRM 保护音乐）：\(error.localizedDescription)"
+            if let shared = try? AudioProcessor.sharedSounds { try? FileManager.default.removeItem(at: shared.appendingPathComponent(filename)) }
+            try? FileManager.default.removeItem(at: Self.soundsDirectory.appendingPathComponent(filename))
+            errorMessage = L10n.format("error.audio", error.localizedDescription)
+            return false
         }
     }
 
@@ -283,7 +262,7 @@ final class AlarmStore {
             player?.stop()
             try AVAudioSession.sharedInstance().setCategory(.playback)
             try AVAudioSession.sharedInstance().setActive(true)
-            player = try AVAudioPlayer(contentsOf: Self.soundsDirectory.appending(path: ringtone.filename))
+            player = try AVAudioPlayer(contentsOf: AudioProcessor.ensureAvailable(ringtone.filename))
             player?.play()
         } catch { errorMessage = error.localizedDescription }
     }

@@ -14,6 +14,8 @@ struct SmartAlarm: Codable, Identifiable, Equatable {
     var minute = 30
     var isEnabled = true
     var skipsHolidays = true
+    var snoozeMinutes = 9
+    var effectiveSnoozeMinutes: Int { min(60, max(1, snoozeMinutes)) }
     var regions: Set<HolidayRegion> = [.cn]
     var weekdays: Set<Int> = [2, 3, 4, 5, 6]
     var soundID: UUID?
@@ -22,6 +24,26 @@ struct SmartAlarm: Codable, Identifiable, Equatable {
         [label, String(hour), String(minute), String(skipsHolidays),
          weekdays.sorted().map(String.init).joined(separator: ","),
          regions.map(\.rawValue).sorted().joined(separator: ","),
-         soundID?.uuidString ?? "default"].joined(separator: "|")
+         soundID?.uuidString ?? "default", String(effectiveSnoozeMinutes)].joined(separator: "|")
+    }
+    
+    enum CodingKeys: String, CodingKey {
+        case id, label, hour, minute, isEnabled, skipsHolidays, regions, weekdays, soundID, snoozeMinutes
+    }
+    
+    init() { }
+    
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        label = try values.decode(String.self, forKey: .label)
+        hour = try values.decode(Int.self, forKey: .hour)
+        minute = try values.decode(Int.self, forKey: .minute)
+        isEnabled = try values.decode(Bool.self, forKey: .isEnabled)
+        skipsHolidays = try values.decode(Bool.self, forKey: .skipsHolidays)
+        regions = try values.decode(Set<HolidayRegion>.self, forKey: .regions)
+        weekdays = try values.decode(Set<Int>.self, forKey: .weekdays)
+        soundID = try values.decodeIfPresent(UUID.self, forKey: .soundID)
+        snoozeMinutes = min(60, max(1, try values.decodeIfPresent(Int.self, forKey: .snoozeMinutes) ?? 9))
     }
 }

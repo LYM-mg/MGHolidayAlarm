@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Holiday Alarm";
+"NSAlarmKitUsageDescription" = "Schedule system alarms using your workday and holiday rules, even when the app is not running.";
+"NSMicrophoneUsageDescription" = "Record your own audio and trim it into an alarm sound.";

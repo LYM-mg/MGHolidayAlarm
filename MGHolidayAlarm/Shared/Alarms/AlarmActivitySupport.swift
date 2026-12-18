@@ -30,11 +30,13 @@ struct TrackHolidaySnoozeIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "同步贪睡时间"
     @Parameter(title: "系统闹钟 ID") var alarmID: String
     @Parameter(title: "闹钟名称") var alarmLabel: String
+    @Parameter(title: "贪睡分钟数", default: 9) var snoozeMinutes: Int
 
     init() { }
-    init(alarmID: UUID, label: String) {
+    init(alarmID: UUID, label: String, minutes: Int = 9) {
         self.alarmID = alarmID.uuidString
         self.alarmLabel = label
+        self.snoozeMinutes = min(60, max(1, minutes))
     }
 
     func perform() async throws -> some IntentResult {
@@ -46,7 +48,7 @@ struct TrackHolidaySnoozeIntent: LiveActivityIntent {
         }.first
         // The system may deliver the intent before its countdown state update arrives.
         try? WidgetShared.writeAction(WidgetAlarmAction(alarmID: id,
-            date: systemFireDate ?? .now.addingTimeInterval(9 * 60), label: alarmLabel))
+            date: systemFireDate ?? .now.addingTimeInterval(TimeInterval(min(60, max(1, snoozeMinutes)) * 60)), label: alarmLabel))
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetShared.kind)
         return .result()
     }

@@ -54,7 +54,7 @@ struct AlarmWidgetEntryView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: large ? 18 : 10) {
             HStack {
-                Label("假日闹钟", systemImage: "sun.horizon.fill")
+                Label(L10n.tr("假日闹钟"), systemImage: "sun.horizon.fill")
                     .font(.system(size: 12, weight: .semibold))
                 Spacer(minLength: 0)
                 if family != .systemSmall {
@@ -68,8 +68,8 @@ struct AlarmWidgetEntryView: View {
                 HStack(spacing: 5) {
                     Image(systemName: "leaf.fill")
                     if let countdown, let holiday {
-                        Text(countdown == 0 ? "今天 · \(holiday.name)" : "距\(holiday.name) \(countdown)天")
-                    } else { Text("打开应用查看假期") }
+                        Text(countdown == 0 ? L10n.format("holiday.today", L10n.tr(holiday.name)) : L10n.format("holiday.countdown", L10n.tr(holiday.name), countdown))
+                    } else { Text(L10n.tr("打开应用查看假期")) }
                 }.font(.system(size: 11, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
             } else {
                 HStack(alignment: .center, spacing: 16) {
@@ -86,7 +86,7 @@ struct AlarmWidgetEntryView: View {
                     Spacer(minLength: 0)
                     HStack {
                         Image(systemName: "leaf")
-                        Text(entry.snapshot?.regionName ?? "请先打开应用同步")
+                        Text(L10n.regionName(code: entry.snapshot?.regionCode, fallback: entry.snapshot?.regionName ?? "请先打开应用同步"))
                         Spacer()
                     }.font(.caption2).foregroundStyle(cream.opacity(0.65))
                 }
@@ -95,6 +95,7 @@ struct AlarmWidgetEntryView: View {
             }
         }
         .foregroundStyle(cream)
+        .environment(\.locale, L10n.locale)
         .widgetURL(URL(string: "holidayalarm://alarms"))
         .containerBackground(for: .widget) {
             ZStack(alignment: .topTrailing) {
@@ -108,7 +109,7 @@ struct AlarmWidgetEntryView: View {
 
     private var alarmContent: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(entry.snapshot?.needsSync(at: entry.date) == false ? (next == nil ? "暂无后续排程" : "下一次响铃 · 上次确认") : "排程待同步")
+            Text(L10n.tr(entry.snapshot?.needsSync(at: entry.date) == false ? (next == nil ? "暂无后续排程" : "下一次响铃 · 上次确认") : "排程待同步"))
                 .font(.system(size: 10)).foregroundStyle(cream.opacity(0.65)).lineLimit(1)
             if let next {
                 Text(next.date, format: .dateTime.hour().minute())
@@ -118,7 +119,7 @@ struct AlarmWidgetEntryView: View {
                     .font(.system(size: 11)).lineLimit(1)
             } else {
                 Text("— : —").font(.system(size: 34, weight: .light, design: .rounded))
-                Text(entry.snapshot?.authorized == false ? "请授权系统闹钟" : "打开应用设置闹钟")
+                Text(L10n.tr(entry.snapshot?.authorized == false ? "请授权系统闹钟" : "打开应用设置闹钟"))
                     .font(.system(size: 10)).lineLimit(1)
             }
         }
@@ -126,13 +127,13 @@ struct AlarmWidgetEntryView: View {
 
     private var holidayContent: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Label("距离下个假期", systemImage: "leaf.fill").font(.system(size: 10)).foregroundStyle(cream.opacity(0.7))
+            Label(L10n.tr("距离下个假期"), systemImage: "leaf.fill").font(.system(size: 10)).foregroundStyle(cream.opacity(0.7))
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(countdown.map(String.init) ?? "—")
                     .font(.system(size: 42, weight: .light, design: .rounded)).monospacedDigit()
-                Text("天").font(.caption)
+                Text(L10n.tr("天")).font(.caption)
             }
-            Text(holiday.map { countdown == 0 ? "今天 · \($0.name)" : $0.name } ?? "假期数据待更新")
+            Text(holiday.map { countdown == 0 ? L10n.format("holiday.today", L10n.tr($0.name)) : L10n.tr($0.name) } ?? L10n.tr("假期数据待更新"))
                 .font(.system(size: 11, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
         }
     }
@@ -140,11 +141,11 @@ struct AlarmWidgetEntryView: View {
     private var upcomingList: some View {
         VStack(alignment: .leading, spacing: 12) {
             Divider().overlay(cream.opacity(0.1))
-            Text("接下来的清晨").font(.caption).foregroundStyle(cream.opacity(0.6))
+            Text(L10n.tr("接下来的清晨")).font(.caption).foregroundStyle(cream.opacity(0.6))
             let alarms = entry.snapshot?.alarms.filter { $0.date > entry.date }.sorted { $0.date < $1.date } ?? []
             if entry.snapshot?.verified == true, entry.snapshot?.timeZoneID == TimeZone.current.identifier {
                 if alarms.isEmpty {
-                    Text("暂无后续排程，打开应用设置或补充。").font(.caption).foregroundStyle(cream.opacity(0.7))
+                    Text(L10n.tr("暂无后续排程，打开应用设置或补充。")).font(.caption).foregroundStyle(cream.opacity(0.7))
                 }
                 ForEach(Array(alarms.prefix(3))) { alarm in
                     HStack {
@@ -154,14 +155,14 @@ struct AlarmWidgetEntryView: View {
                         Text(alarm.date, format: .dateTime.hour().minute()).font(.system(.body, design: .rounded)).monospacedDigit()
                     }
                 }
-            } else { Text("打开应用，确认你的下一次清晨。").font(.caption) }
+            } else { Text(L10n.tr("打开应用，确认你的下一次清晨。")).font(.caption) }
         }
     }
 
     private var statusLine: some View {
         HStack(spacing: 4) {
             Image(systemName: next != nil && entry.snapshot?.needsSync(at: entry.date) == false ? "checkmark.shield" : "arrow.clockwise")
-            Text(entry.snapshot?.alarmStatus(at: entry.date) ?? "请先打开应用设置并同步")
+            Text(L10n.tr(entry.snapshot?.alarmStatus(at: entry.date) ?? "请先打开应用设置并同步"))
         }.font(.system(size: 9)).foregroundStyle(cream.opacity(0.6)).lineLimit(1).minimumScaleFactor(0.7)
     }
 }

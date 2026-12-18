@@ -1,44 +1,69 @@
-#  假日闹钟 · iOS 26+
+# Holiday Alarm · iOS 26+
 
-SwiftUI + AlarmKit 的本地优先体验版。不使用后台保活或本地通知替代系统闹钟。
+English · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
-## 已实现
+A local-first SwiftUI alarm app powered by AlarmKit. It does not keep the app alive in the background or substitute notification sounds for system alarms.
 
-- 创建、编辑、删除、启停闹钟；每周作息、多个地区叠加、未来日期预览。
-- 判定优先级：手动班/休覆盖 → 地区假期及大陆补班 → 每周作息。
-- 多地区冲突按“任一地区放假则休息”处理；手动覆盖作用于所有闹钟。
-- 离线数据：2026–2027 中国大陆、香港公众假期、美国全国公共假日、德国全国及巴伐利亚州示例；设置页可查看来源。
-- 文件导入音频、自定义裁剪起点、1–30 秒片段、PCM CAF 转码及试听；文件存放在应用 `Library/Sounds`。
-- 闹钟权限申请、系统调度及取消、原子 JSON 持久化、失败提示、重新进入前台补充排程。
-- Swift Testing 规则测试及 XCTest 界面冒烟测试。
+## Features
 
-## 必须了解的限制
+- Editable alarms with weekly schedules, multiple holiday regions and manual work/off overrides. Priority: manual override → regional holiday/make-up workday → weekly schedule. Any selected region’s holiday takes precedence.
+- Configurable **1–60 minute snooze, default 9**. Existing saved alarms migrate to 9 minutes. Changes apply to subsequent alarms without interrupting an active snooze.
+- Work/Off month calendar with horizontal swipe navigation, today highlight, manual markers and last-confirmed system-alarm dots. Preview a regional template or an actual alarm’s rules.
+- Offline 2026–2027 data: mainland China including make-up workdays, Hong Kong general holidays, US nationwide public holidays, Germany and Bavaria examples. Sources are linked in Settings.
+- Small, medium and large Home Screen widgets: next confirmed alarm and days until the next holiday. Lock Screen/Dynamic Island UI during system-managed snooze countdowns.
+- MP3/FLAC/M4A/WAV import where supported by the system decoder; Voice Memos can be saved to Files and imported. In-app microphone recording up to 5 minutes.
+- Visual waveform trimming with draggable handles, start/duration controls and selection preview, up to 30 seconds. AVAssetExportSession trims audio; the app converts it to PCM CAF. No FFmpeg dependency.
+- Simplified Chinese, Traditional Chinese and English UI, widget/Live Activity strings, errors and permission descriptions. User-entered names are preserved, not translated.
 
-1. **不是永久自动重复的节假日闹钟。** 假期规则展开为 AlarmKit 固定日期的一次性闹钟。当前扫描未来 60 天，总预算为 28 次，由启用的闹钟均分（这是应用策略，不是声称系统上限）。最多保存 8 个闹钟。多个闹钟时每个仅有数次未来提醒，必须在各自排程耗尽前打开应用补充。后台任务不能保证执行，强退后也不能依赖应用补充新日期。
-2. 已登记的闹钟交由系统执行；本项目不承诺“100% 响铃”或“100% 过审”。首次解锁、重启、授权变更、系统异常等情况需实机验证。
-3. 无对应地区/年份数据时不会悄悄退回普通工作日排程。可以手动设某天为班，或关闭假期过滤。日历页展示数据覆盖警告。
-4. 数据来自官方页面及第三方整理，发布前需复核；香港公众假期不等于法定假日，美国全国模板不包含每州差异，德国示例不代表整个欧洲。星期日属于香港公众假期。
-5. 时间按设备当前时区解释，固定日期排程不会自动随旅行时区变化。更改时区、日期或夏令时后应打开应用重新同步。
-6. 最长 30 秒是首版导入策略，不是对 AlarmKit 所有音频的通用时长结论。不支持导入 Apple Music 订阅 DRM 内容，不承诺所有文件编解码格式均可读取。
-7. 尚未实现：录音、波形编辑、内置自然音素材、渐强音量、贪睡、自定义 AppIntent、Widget/灵动岛、多语言、StoreKit 购买、远程年度更新与后台刷新。此版本无购买或订阅入口。
-8. 未添加无用的 App Group entitlement。未来有扩展时再配置共享模型与存储；系统音频查找路径仍应遵从实际 API 文档。
-9. 读取本地文件失败时停止写入，避免覆盖原数据；当前没有自动恢复损坏文件的 UI。系统排程失败可能部分完成，应查看列表并重新同步，不能将本地启用开关视为系统排程成功。
+## Audio and sharing
 
-## 更新离线数据
+Finished CAF files are stored in the App Group `Sounds` directory. A copy is maintained in the app’s `Library/Sounds` because AlarmKit’s named sound lookup uses the app bundle or that system-supported directory, not arbitrary App Group paths. Old private-container sounds migrate lazily without changing IDs.
 
-在仓库根目录运行 `python3 Scripts/bundle_holidays.py`，核对结果后构建发布。脚本读取 holiday-cn（包含公告链接）、Nager.Date，并使用已从港府页面核对的香港表。新年度香港表需要人工核对并补入脚本。脚本生成 `MGHolidayAlarm/holidays.json`，应用运行不依赖网络。
+Only import audio you are entitled to use. Apple Music subscription tracks and other DRM-protected audio are unsupported. Unsupported/corrupt formats produce an error. Audio stays on device. Recording stops when backgrounded or interrupted; cancellation removes temporary files.
 
-- 大陆：https://github.com/NateScarlet/holiday-cn
-- 香港：https://www.gov.hk/en/about/abouthk/holiday/
-- 欧美：https://date.nager.at/
+## Layout
 
-## 发布前真机验收
+- `MGHolidayAlarm/App`: app entry, navigation and lifecycle.
+- `Features/Alarms`, `Calendar`, `Ringtones`, `Settings`: independent UI features.
+- `Core/Alarm`: persistence, AlarmKit scheduling and reconciliation.
+- `Core/Audio`: waveform analysis, trimming/export and recording lifecycle.
+- `Shared/Models`, `Services`, `BundledData`, `Alarms`, `Widgets`: domain rules, offline resources and extension contracts.
+- `Resources/Localization`: localization helpers and the app String Catalog; `Resources/*.lproj`: localized permission descriptions.
+- `AlarmWidget/Overview`, `LiveActivity`, `Shared`, `Resources`: widget and activity target.
+- `MGHolidayAlarmTests/Domain`, `Integration`: rule, migration, localization and real audio-export tests.
+- `MGHolidayAlarmUITests/Flows`: separate launches in all three languages, snooze selection, calendar swipes and audio entry points.
 
-- iOS 26 实机首次授权、拒绝及系统设置重新授权。
-- 设置数分钟后的闹钟：前台、后台、锁屏、静音、专注模式、强退后分别验证。
-- 分别测试默认音及导入 CAF 文件的实际系统响铃；设备重启并首次解锁后复测。
-- 修改时间、铃声、日期覆盖、停用与删除后，确认旧提醒没有残留。
-- 调休周末、补假、跨年、无数据年份及多地区冲突逐项核对。
-- 多闹钟排程耗尽提示、权限撤销、系统容量错误、磁盘写入失败及部分排程失败恢复。
-- 时区变化和夏令时边界后打开应用，确认重新计算及旧排程取消。
-- 首版测试结果不能替代以上系统级响铃验证，也不能作为上架可靠性保证。
+The extension uses relative symlinks to the canonical shared Swift sources, including the localization helper. Both targets’ String Catalogs are generated from the same translation definitions in `Scripts/build_localizations.py`. Preserve symlinks when copying the repository. No existing target was recreated just to reorganize folders.
+
+## Build, resources and localization
+
+Open `MGHolidayAlarm.xcodeproj`, select the app scheme and an iOS 26+ destination. Both app and widget require the App Group `group.com.chiefsecurities.mgholidayalarm`; device builds need a matching team, registered group and provisioning profiles. Recording and system alarms request separate permissions.
+
+- `python3 Scripts/build_localizations.py`: regenerate the reviewed three-language String Catalog and localized InfoPlist strings. The in-app language preference controls UI and widgets; iOS controls permission prompts and the Home Screen name.
+- `python3 Scripts/bundle_holidays.py`: refresh `MGHolidayAlarm/Shared/BundledData/holidays.json`; review source notices before release. New Hong Kong tables require manual verification.
+- `swift Scripts/generate_app_icon.swift`: regenerate the three icon appearances.
+
+Run the app scheme’s tests in Xcode. Tests check translation-key/format parity, explicit language bundles, old JSON migration, custom snooze fingerprints, cancellation and waveform behavior, and actual shared CAF/system-copy export. UI tests retain language-specific calendar screenshots.
+
+## Personalization and releases
+
+Settings supports Simplified Chinese (default), Traditional Chinese and English, plus System (default), Light and Dark appearance. Choices persist between launches. Appearance applies to the app; widgets use their own system-managed appearance.
+
+Pushed `v*` tags trigger `.github/workflows/release.yml`: tests → signed IPA → artifact upload → next-version commit. Tags must match `Config/Version.xcconfig` and point to a commit on the default branch. Successful releases advance the patch and build, e.g. `1.2.3 (42) → 1.2.4 (43)`; the IPA keeps the tagged version. Failed packaging does not increment; retries cannot increment twice. No TestFlight upload or review submission occurs.
+
+Before use, configure repository secrets `IOS_TEAM_ID`, `IOS_CERTIFICATE_BASE64` (distribution P12), `IOS_CERTIFICATE_PASSWORD`, `IOS_APP_PROFILE_BASE64` and `IOS_WIDGET_PROFILE_BASE64` (two App Store Connect profiles with the shared App Group). Base64 values must not contain line breaks. Allow the Actions bot to write to the default branch under branch rules. See [release setup](Docs/Releasing.md) for runner compatibility and recovery.
+
+CI explicitly loads `Config/Version.xcconfig`, the release version source. Direct Xcode GUI builds still use existing target version values unless this file is configured as the app/widget base configuration and version overrides are removed. Matching local CLI builds must pass `-xcconfig Config/Version.xcconfig`. Pull the automatic version commit before tagging the next release.
+
+## Important limits
+
+1. Holiday rules expand into one-shot system alarms, **not an unlimited repeating holiday schedule**. The app scans 60 days and divides a total budget of 28 occurrences across enabled alarms, with at most 8 saved alarms. Open the app before each queue runs out. Background execution and replenishment after force quit are not guaranteed.
+2. Widgets show last-confirmed information; the system controls refresh timing. They cannot replenish alarms. Time-zone changes, missing years, stale snapshots and exhausted queues require opening the app. Live Activities appear during snooze, not continuously for days before an alarm.
+3. Missing holiday years are not guessed. Hong Kong general holidays differ from statutory holidays; US state-specific differences and all of Europe are not covered. Follow official announcements and employer rules.
+4. Fixed dates do not automatically reinterpret travel time zones. Open the app after date/time-zone/DST changes. Partial scheduling failures must be checked and resynced; an enabled toggle is not proof of successful scheduling.
+5. No purchases, automatic annual updates, background refresh, volume fade-in or bundled licensed music. The 30-second clip limit is an app policy, not a universal AlarmKit limit.
+6. Simulator tests do not guarantee ringing reliability or App Store approval. Test actual ringing, custom sounds, lock screen, silent/focus modes, force quit, restart/first unlock, snooze/stop, microphone denial/interruption and App Group signing on a real device.
+
+Data sources: [holiday-cn](https://github.com/NateScarlet/holiday-cn), [GovHK](https://www.gov.hk/en/about/abouthk/holiday/), [Nager.Date](https://date.nager.at/).
+
+Historical first-version notes are retained in `Docs/Archive`; this README and its two translations describe the current implementation.

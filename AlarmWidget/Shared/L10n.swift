@@ -1,0 +1,1 @@
+../../MGHolidayAlarm/Resources/Localization/L10n.swift

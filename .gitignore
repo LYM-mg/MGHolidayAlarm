@@ -6,7 +6,8 @@
 ._*
 
 # Custom folder icons
-Icon
+Icon
+
 
 # Volume root files
 .DocumentRevisions-V100
@@ -57,3 +58,12 @@ playground.xcworkspace
 
 # Swift Package Manager
 # Package.resolved
+
+# Release artifacts and private signing material
+/build/
+*.xcarchive/
+*.xcresult/
+*.p12
+*.p8
+*.mobileprovision
+**/__pycache__/

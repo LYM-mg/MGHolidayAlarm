@@ -14,8 +14,8 @@ struct AlarmLiveActivity: Widget {
                     .font(.title2).foregroundStyle(sage)
                     .padding(14).background(sage.opacity(0.13), in: Circle())
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(context.attributes.metadata?.label ?? "假日闹钟").font(.headline).lineLimit(1)
-                    Text(status(context.state)).font(.caption).foregroundStyle(.secondary)
+                    Text(context.attributes.metadata?.label ?? L10n.tr("假日闹钟")).font(.headline).lineLimit(1)
+                    Text(L10n.tr(status(context.state))).font(.caption).foregroundStyle(.secondary)
                     AlarmActivityClock(state: context.state).font(.system(size: 30, weight: .light, design: .rounded))
                         .monospacedDigit().foregroundStyle(sage)
                 }
@@ -29,13 +29,13 @@ struct AlarmLiveActivity: Widget {
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Label("假日闹钟", systemImage: "alarm.fill").font(.caption).foregroundStyle(sage)
+                    Label(L10n.tr("假日闹钟"), systemImage: "alarm.fill").font(.caption).foregroundStyle(sage)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text(status(context.state)).font(.caption).foregroundStyle(sage)
+                    Text(L10n.tr(status(context.state))).font(.caption).foregroundStyle(sage)
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    Text(context.attributes.metadata?.label ?? "安心休息，准时醒来")
+                    Text(context.attributes.metadata?.label ?? L10n.tr("安心休息，准时醒来"))
                         .font(.caption).lineLimit(1).foregroundStyle(.secondary)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
@@ -62,8 +62,8 @@ struct AlarmLiveActivity: Widget {
 
     private func stopButton(_ id: UUID) -> some View {
         Button(intent: StopHolidayAlarmIntent(alarmID: id)) {
-            Label("停止", systemImage: "stop.fill").font(.caption.bold()).padding(.horizontal, 4)
-        }.buttonStyle(.bordered).tint(sage).accessibilityLabel("停止本次闹钟")
+            Label(L10n.tr("停止"), systemImage: "stop.fill").font(.caption.bold()).padding(.horizontal, 4)
+        }.buttonStyle(.bordered).tint(sage).accessibilityLabel(L10n.tr("停止本次闹钟"))
     }
 
     private func status(_ state: AlarmPresentationState) -> String {
@@ -85,11 +85,11 @@ private struct AlarmActivityClock: View {
             Text(timerInterval: countdown.startDate...max(countdown.startDate, countdown.fireDate), countsDown: true)
                 .multilineTextAlignment(.leading)
         case .paused:
-            Text("已暂停")
+            Text(L10n.tr("已暂停"))
         case .alert(let alert):
             Text(String(format: "%02d:%02d", alert.time.hour, alert.time.minute))
         @unknown default:
-            Text("闹钟")
+            Text(L10n.tr("闹钟"))
         }
     }
 }

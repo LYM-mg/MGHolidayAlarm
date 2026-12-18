@@ -1,0 +1,284 @@
+"""Generate manually reviewed Simplified/Traditional Chinese and English catalogs."""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ROWS = """
+个性化|個人化|Personalization
+语言|語言|Language
+外观主题|外觀主題|Appearance
+跟随系统|跟隨系統|System
+浅色|淺色|Light
+深色|深色|Dark
+简体中文|简体中文|简体中文
+繁體中文|繁體中文|繁體中文
+English|English|English
+语言应用于界面和组件；系统权限提示与桌面名称由 iOS 语言设置决定。|語言套用於介面與小工具；系統權限提示與主畫面名稱由 iOS 語言設定決定。|Applies to the interface and widgets. System permission prompts and the Home Screen name follow the iOS app language setting.
+闹钟|鬧鐘|Alarms
+日历|日曆|Calendar
+铃声|鈴聲|Sounds
+设置|設定|Settings
+假日闹钟|假日鬧鐘|Holiday Alarm
+假日清晨|假日清晨|Holiday Morning
+需要注意|請注意|Attention
+知道了|知道了|OK
+保存|儲存|Save
+取消|取消|Cancel
+删除|刪除|Delete
+导出|匯出|Export
+停止|停止|Stop
+继续|繼續|Resume
+今天|今天|Today
+上个月|上個月|Previous month
+下个月|下個月|Next month
+让假期，自然醒|讓假期，自然醒|Sleep in on holidays
+把安心留给清晨|把安心留給清晨|Wake up with peace of mind
+暂无已确认的系统排程|暫無已確認的系統排程|No confirmed system alarms
+保存并开启闹钟时，将申请系统闹钟权限|儲存並開啟鬧鐘時，將申請系統鬧鐘權限|Save and enable an alarm to request system permission.
+我的闹钟|我的鬧鐘|My alarms
+还没有闹钟|還沒有鬧鐘|No alarms yet
+点右上角 +，设置属于你的工作日清晨|點右上角 +，設定屬於你的工作日清晨|Tap + to create your weekday wake-up.
+智能跳过假期 · 含补班|智慧略過假期 · 含補班|Skip holidays · include make-up workdays
+按每周作息响铃|依每週作息響鈴|Follow weekly schedule
+启用闹钟|啟用鬧鐘|Enable alarm
+已关闭|已關閉|Off
+离线规则 · 系统级提醒|離線規則 · 系統級提醒|Offline rules · system alarms
+最多预排未来 60 天内的 28 次提醒，由已开启闹钟均分。请在排程用完前打开应用补充；未覆盖年份不会自动排程。|最多預排未來 60 天內的 28 次提醒，由已開啟鬧鐘均分。請在排程用完前開啟應用補充；未涵蓋年份不會自動排程。|Up to 28 occurrences within 60 days, shared across enabled alarms. Open the app before each queue runs out. Years without holiday data are not scheduled.
+重新同步系统闹钟|重新同步系統鬧鐘|Sync system alarms
+新建闹钟|新增鬧鐘|Add alarm
+早起通勤|早起通勤|Morning commute
+响铃时间|響鈴時間|Alarm time
+闹钟名称|鬧鐘名稱|Alarm name
+开启闹钟|開啟鬧鐘|Alarm enabled
+每周作息|每週作息|Weekly schedule
+节假日不响，补班日响|假期不響，補班日響|Skip holidays, include make-up workdays
+假期规则|假期規則|Holiday rules
+多地区：任一地区放假则休息。手动日期覆盖优先于假期。时间与日期均以设备当前时区解释，旅行后请打开应用重新同步。|多地區：任一地區放假則休息。手動日期覆寫優先於假期。時間與日期均以裝置目前時區解讀，旅行後請開啟應用重新同步。|With multiple regions, any holiday takes priority. Manual overrides take precedence. Dates and times use the device time zone. Open the app to resync after travel.
+贪睡|貪睡|Snooze
+贪睡时长|貪睡時長|Snooze duration
+贪睡分钟数|貪睡分鐘數|Snooze minutes
+默认 9 分钟。修改只影响后续响铃，不中断当前贪睡。|預設 9 分鐘。修改只影響後續響鈴，不中斷目前貪睡。|Defaults to 9 minutes. Changes apply to future alarms, not an active snooze.
+闹钟铃声|鬧鐘鈴聲|Alarm sound
+系统默认|系統預設|System default
+可先到铃声库导入音乐或录音。贪睡倒计时支持锁屏与灵动岛展示。|可先到鈴聲庫匯入音樂或錄音。貪睡倒數支援鎖定畫面與動態島。|Import music or a recording in Sounds. Snooze countdowns support the Lock Screen and Dynamic Island.
+未来响铃 · 规则预览，保存后才排程|未來響鈴 · 規則預覽，儲存後才排程|Preview · scheduled only after saving
+未来 60 天内无可排程日期，请检查作息与数据覆盖年份。|未來 60 天內無可排程日期，請檢查作息與資料涵蓋年份。|No eligible dates within 60 days. Check the schedule and holiday coverage.
+编辑闹钟|編輯鬧鐘|Edit alarm
+你的音乐，你的清晨|你的音樂，你的清晨|Your music. Your morning.
+导入 MP3、FLAC、M4A 或 WAV，也可从语音备忘录存到文件后导入。只使用你有权使用的音频。|匯入 MP3、FLAC、M4A 或 WAV，也可從語音備忘錄儲存至檔案後匯入。只使用你有權使用的音訊。|Import MP3, FLAC, M4A or WAV, including Voice Memos saved to Files. Only use audio you have the right to use.
+从文件导入音频|從檔案匯入音訊|Import from Files
+录制新铃声|錄製新鈴聲|Record a sound
+可用铃声|可用鈴聲|Available sounds
+试听|試聽|Preview
+停止试听|停止試聽|Stop preview
+铃声库|鈴聲庫|Sound library
+铃声名称|鈴聲名稱|Sound name
+拖动两端选择片段，或移动起点寻找副歌。最长 30 秒。|拖動兩端選擇片段，或移動起點尋找副歌。最長 30 秒。|Drag the handles to select a clip, or move the start to find the chorus. Maximum 30 seconds.
+裁剪选区|裁剪選區|Trim selection
+裁剪起点|裁剪起點|Clip start
+片段时长|片段時長|Clip duration
+试听选区|試聽選區|Preview selection
+导出为 CAF，保存在共享容器，并同步系统铃声副本。Apple Music 订阅与其他 DRM 音频不支持导入。|匯出為 CAF，儲存在共享容器，並同步系統鈴聲副本。Apple Music 訂閱與其他 DRM 音訊不支援匯入。|Export as CAF to the shared container with a system sound copy. Apple Music subscription tracks and other DRM audio cannot be imported.
+正在分析音频波形…|正在分析音訊波形…|Analyzing waveform…
+裁剪铃声|裁剪鈴聲|Trim sound
+音频波形|音訊波形|Audio waveform
+自定义铃声|自訂鈴聲|Custom sound
+无法读取音频。请使用未受 DRM 保护的 MP3、FLAC、M4A 或 WAV 文件。|無法讀取音訊。請使用未受 DRM 保護的 MP3、FLAC、M4A 或 WAV 檔案。|Cannot read audio. Use an unprotected MP3, FLAC, M4A or WAV file.
+裁剪起点必须小于音频总时长。|裁剪起點必須小於音訊總時長。|The clip must start before the end of the audio.
+录制你的起床声音|錄製你的起床聲音|Record your wake-up sound
+最多录制 5 分钟，完成后可选取最长 30 秒作为铃声。|最多錄製 5 分鐘，完成後可選取最長 30 秒作為鈴聲。|Record up to 5 minutes, then select up to 30 seconds for your alarm.
+完成录音并裁剪|完成錄音並裁剪|Finish and trim
+开始录音|開始錄音|Start recording
+录音|錄音|Record
+麦克风权限未开启，请在系统设置中允许录音。|麥克風權限未開啟，請在系統設定中允許錄音。|Microphone access is off. Allow recording in Settings.
+系统闹钟|系統鬧鐘|System alarms
+已获得闹钟权限|已獲得鬧鐘權限|Alarm permission granted
+未获得闹钟权限|未獲得鬧鐘權限|Alarm permission not granted
+授权并同步|授權並同步|Authorize and sync
+打开系统设置|開啟系統設定|Open Settings
+已登记的系统闹钟由 AlarmKit 管理，不依赖应用后台保活。滚动排程的补充需要重新打开应用，系统后台刷新不能保证执行。|已登記的系統鬧鐘由 AlarmKit 管理，不依賴應用背景執行。滾動排程須重新開啟應用補充，無法保證背景更新。|AlarmKit manages registered alarms without keeping the app running. Open the app to replenish schedules; background refresh is not guaranteed.
+桌面组件与灵动岛|桌面小工具與動態島|Widgets and Dynamic Island
+假期倒计时地区|假期倒數地區|Holiday countdown region
+长按桌面，添加“假日清晨”小组件。支持小、中、大号，显示下一次响铃和假期倒计时。|長按主畫面，加入「假日清晨」小工具。支援小、中、大尺寸，顯示下次響鈴與假期倒數。|Touch and hold the Home Screen to add Holiday Morning in small, medium or large, showing your next alarm and holiday countdown.
+灵动岛与锁屏活动在贪睡倒计时阶段显示。需允许实时活动且设备支持；组件刷新由系统决定，不用于后台补排。|動態島與鎖定畫面活動於貪睡倒數時顯示。須允許即時動態且裝置支援；小工具更新由系統決定，不用於背景補排。|Live Activities appear during snooze countdowns on supported devices with permission. The system controls widget refreshes; widgets do not replenish alarms.
+离线数据与来源|離線資料與來源|Offline data and sources
+香港为公众假期，不等同于法定假日。美国为全国公共假日；德国支持全国与巴伐利亚州示例，不代表全欧洲。请以官方公告及雇主安排为准。|香港為公眾假期，不等同於法定假日。美國為全國公眾假期；德國支援全國及巴伐利亞州範例，不代表全歐洲。請以官方公告及僱主安排為準。|Hong Kong general holidays differ from statutory holidays. US data covers nationwide public holidays; German data includes national and Bavarian examples, not all of Europe. Follow official notices and employer policies.
+当前版本|目前版本|About this version
+iOS 26+ · 本地优先体验版|iOS 26+ · 本機優先體驗版|iOS 26+ · Local-first preview
+音频与录音只保存在本机共享容器，不上传。未接入内购或年度数据自动更新。|音訊與錄音僅儲存在本機共享容器，不上傳。尚無內購或年度資料自動更新。|Audio and recordings stay in the local shared container and are not uploaded. No in-app purchases or automatic annual data updates.
+中国大陆 · 含调休|中國大陸 · 含調休|Mainland China · make-up workdays
+香港 · 公众假期|香港 · 公眾假期|Hong Kong · general holidays
+美国 · 联邦假日|美國 · 聯邦假日|United States · federal holidays
+德国 · 全国假日|德國 · 全國假日|Germany · national holidays
+德国 · 巴伐利亚州|德國 · 巴伐利亞州|Germany · Bavaria
+假期日历|假期日曆|Holiday calendar
+查看规则|檢視規則|Preview rules
+地区模板 · 双休|地區範本 · 週末休息|Region template · weekends off
+假期地区|假期地區|Holiday region
+休|休|Off
+班|班|Work
+手动|手動|Manual
+已排程|已排程|Scheduled
+该年份缺少假期数据，以下仅为基础作息，智能闹钟不会排程。|該年份缺少假期資料，以下僅為基本作息，智慧鬧鐘不會排程。|Holiday data is missing for this year. Only the weekly schedule is shown; smart alarms are not scheduled.
+恢复地区规则|恢復地區規則|Restore regional rules
+班/休表示所选规则的日期属性，不代表闹钟已开启。彩色圆点表示应用上次确认的系统排程；手动覆盖对全部闹钟生效。多地区以任一地区放假优先。|班／休表示所選規則的日期屬性，不代表鬧鐘已開啟。彩色圓點為上次確認的系統排程；手動覆寫適用全部鬧鐘。多地區任一放假優先。|Work/Off indicates the selected rules, not whether an alarm is enabled. Dots mark last-confirmed system alarms. Manual overrides affect all alarms; any region’s holiday takes priority.
+桌面组件使用此地区|桌面小工具使用此地區|Use this region for widgets
+待更新|待更新|Unknown
+数据待更新|資料待更新|Data unavailable
+手动覆盖|手動覆寫|Manual override
+已有系统闹钟|已有系統鬧鐘|System alarm registered
+手动工作日|手動工作日|Manual workday
+手动休息日|手動休息日|Manual day off
+常规工作日|一般工作日|Regular workday
+每周休息日|每週休息日|Weekly day off
+香港公众假期 · 星期日|香港公眾假期 · 星期日|Hong Kong general holiday · Sunday
+数据读取失败，请先备份并修复本地数据。|資料讀取失敗，請先備份並修復本機資料。|Cannot read saved data. Back up and repair the local data first.
+体验版最多保存 8 个闹钟。|體驗版最多儲存 8 個鬧鐘。|This preview supports up to 8 alarms.
+尚未获得闹钟权限，请在系统设置中允许本应用使用闹钟。|尚未獲得鬧鐘權限，請在系統設定允許此應用使用鬧鐘。|Alarm permission is not granted. Allow alarms for this app in Settings.
+起床时间到了|起床時間到了|Time to wake up
+再休息一会儿|再休息一會兒|Rest a little longer
+闹钟已暂停|鬧鐘已暫停|Alarm paused
+倒计时已暂停|倒數已暫停|Countdown paused
+已暂停|已暫停|Paused
+安心休息，准时醒来|安心休息，準時醒來|Rest easy. Wake on time.
+停止本次闹钟|停止本次鬧鐘|Stop this alarm
+停止假日闹钟|停止假日鬧鐘|Stop Holiday Alarm
+同步贪睡时间|同步貪睡時間|Sync snooze time
+系统闹钟 ID|系統鬧鐘 ID|System alarm ID
+下一次响铃 · 上次确认|下次響鈴 · 上次確認|Next alarm · last confirmed
+排程待同步|排程待同步|Schedule needs sync
+暂无后续排程|暫無後續排程|No upcoming alarms
+请授权系统闹钟|請授權系統鬧鐘|Allow system alarms
+打开应用设置闹钟|開啟應用設定鬧鐘|Open app to set an alarm
+打开应用查看假期|開啟應用檢視假期|Open app for holidays
+请先打开应用同步|請先開啟應用同步|Open the app to sync
+距离下个假期|距離下個假期|Until the next holiday
+天|天|days
+假期数据待更新|假期資料待更新|Holiday data unavailable
+接下来的清晨|接下來的清晨|Upcoming mornings
+暂无后续排程，打开应用设置或补充。|暫無後續排程，開啟應用設定或補充。|No upcoming alarms. Open the app to set or replenish them.
+打开应用，确认你的下一次清晨。|開啟應用，確認你的下一個清晨。|Open the app to confirm your next morning.
+请先打开应用设置并同步|請先開啟應用設定並同步|Open the app to set up and sync
+请打开应用授权系统闹钟|請開啟應用授權系統鬧鐘|Open the app to allow alarms
+数据待确认 · 轻点打开应用同步|資料待確認 · 點一下開啟應用同步|Needs confirmation · tap to sync
+暂无后续排程 · 打开应用设置或补充|暫無後續排程 · 開啟應用設定或補充|No upcoming alarms · open app to replenish
+上次确认已登记 · 打开应用可补充排程|上次確認已登記 · 開啟應用可補充排程|Last confirmed · open app to replenish
+下一次响铃、假期倒计时，把安心留给清晨。假期地区可在应用设置中选择。|下次響鈴與假期倒數，把安心留給清晨。可於應用設定選擇地區。|Your next alarm and holiday countdown. Choose the holiday region in app settings.
+小号|小尺寸|Small
+中号|中尺寸|Medium
+大号|大尺寸|Large
+"""
+
+# Explicit format strings: preserve specifier types across all three locales.
+FORMATS = """
+snooze.minutes|%d 分钟|%d 分鐘|%d min
+snooze.button|稍后 %d 分钟|稍後 %d 分鐘|Snooze %d min
+alarm.next|下一次系统闹钟 · %@|下次系統鬧鐘 · %@|Next system alarm · %@
+alarm.queued|系统已登记 %d 次|系統已登記 %d 次|%d occurrences registered
+alarm.enable|%@ 启用闹钟|%@ 啟用鬧鐘|Enable %@ alarm
+alarm.last|当前最远排程：%@|目前最遠排程：%@|Scheduled through: %@
+audio.total|总时长：%.1f 秒|總時長：%.1f 秒|Total: %.1f seconds
+audio.start|起点：%.1f 秒|起點：%.1f 秒|Start: %.1f seconds
+audio.duration|片段：%.1f 秒|片段：%.1f 秒|Clip: %.1f seconds
+audio.recorded|已录制 %.0f 秒|已錄製 %.0f 秒|Recorded %.0f seconds
+audio.caf|CAF · %.1f 秒|CAF · %.1f 秒|CAF · %.1f seconds
+settings.years|覆盖年份：%@|涵蓋年份：%@|Years covered: %@
+settings.source|%@ 年数据来源 ↗|%@ 年資料來源 ↗|%@ source ↗
+calendar.decision|%@ · %@|%@ · %@|%@ · %@
+calendar.registered|系统已登记 · %@|系統已登記 · %@|System alarm · %@
+calendar.rest|%@休息，所有闹钟不响|%@休息，所有鬧鐘不響|Take %@ off — silence all alarms
+calendar.work|%@上班，所有闹钟照常响|%@上班，所有鬧鐘照常響|Work on %@ — ring all alarms
+calendar.region|组件当前地区：%@|小工具目前地區：%@|Widget region: %@
+holiday.makeup|%@ · 调休补班|%@ · 調休補班|%@ · make-up workday
+holiday.today|今天 · %@|今天 · %@|Today · %@
+holiday.countdown|距%@ %d天|距%@ %d天|%@ in %d days
+error.load|本地数据读取失败，已停止写入以保护原文件：%@|本機資料讀取失敗，已停止寫入以保護原檔：%@|Cannot read saved data. Writes stopped to protect the original: %@
+error.widget|组件同步失败，请检查 App Group 签名：%@|小工具同步失敗，請檢查 App Group 簽名：%@|Widget sync failed. Check App Group signing: %@
+error.operation|操作未全部完成，请检查后重新同步：%@|操作未全部完成，請檢查後重新同步：%@|The operation was incomplete. Check and sync again: %@
+error.audio|音频导入失败：%@|音訊匯入失敗：%@|Audio import failed: %@
+"""
+
+HOLIDAYS = """
+元旦|元旦|New Year’s Day
+春节|春節|Spring Festival
+清明节|清明節|Ching Ming Festival
+劳动节|勞動節|Labour Day
+端午节|端午節|Dragon Boat Festival
+中秋节|中秋節|Mid-Autumn Festival
+国庆节|國慶節|National Day
+国庆日|國慶日|National Day
+农历年初一|農曆年初一|Lunar New Year’s Day
+农历年初二|農曆年初二|Second day of Lunar New Year
+农历年初三|農曆年初三|Third day of Lunar New Year
+农历年初四|農曆年初四|Fourth day of Lunar New Year
+耶稣受难节|耶穌受難節|Good Friday
+耶稣受难节翌日|耶穌受難節翌日|Day following Good Friday
+清明节补假|清明節補假|Ching Ming substitute holiday
+复活节补假|復活節補假|Easter substitute holiday
+复活节星期一|復活節星期一|Easter Monday
+佛诞|佛誕|Birthday of the Buddha
+佛诞补假|佛誕補假|Buddha’s Birthday substitute holiday
+香港特别行政区成立纪念日|香港特別行政區成立紀念日|Hong Kong SAR Establishment Day
+中秋节翌日|中秋節翌日|Day following Mid-Autumn Festival
+重阳节|重陽節|Chung Yeung Festival
+重阳节补假|重陽節補假|Chung Yeung substitute holiday
+圣诞节|聖誕節|Christmas Day
+圣诞节补假|聖誕節補假|Christmas substitute holiday
+圣诞节后首个周日以外的日子|聖誕節後首個周日以外的日子|First weekday after Christmas Day
+"""
+
+EN_HOLIDAYS = """
+New Year's Day|元旦|元旦
+Martin Luther King, Jr. Day|马丁·路德·金纪念日|馬丁·路德·金紀念日
+Presidents Day|总统日|總統日
+Memorial Day|阵亡将士纪念日|陣亡將士紀念日
+Juneteenth National Independence Day|六月节|六月節
+Independence Day|独立日|獨立日
+Labour Day|劳动节|勞動節
+Veterans Day|退伍军人节|退伍軍人節
+Thanksgiving Day|感恩节|感恩節
+Christmas Day|圣诞节|聖誕節
+Good Friday|耶稣受难节|耶穌受難節
+Easter Monday|复活节星期一|復活節星期一
+Ascension Day|耶稣升天节|耶穌升天節
+Whit Monday|圣灵降临节星期一|聖靈降臨節星期一
+German Unity Day|德国统一日|德國統一日
+Epiphany|主显节|主顯節
+Corpus Christi|基督圣体节|基督聖體節
+All Saints' Day|诸圣节|諸聖節
+St. Stephen's Day|圣斯德望节|聖斯德望節
+"""
+
+strings = {}
+def put(key, hans, hant, en):
+    strings[key] = {"extractionState": "manual", "localizations": {
+        lang: {"stringUnit": {"state": "translated", "value": value}}
+        for lang, value in [("zh-Hans", hans), ("zh-Hant", hant), ("en", en)]}}
+
+for line in (ROWS + HOLIDAYS).strip().splitlines():
+    if line.strip():
+        hans, hant, en = line.split("|")
+        put(hans, hans, hant, en)
+for line in FORMATS.strip().splitlines():
+    put(*line.split("|"))
+for line in EN_HOLIDAYS.strip().splitlines():
+    en, hans, hant = line.split("|")
+    put(en, hans, hant, en)
+
+catalog = json.dumps({"sourceLanguage": "zh-Hans", "strings": strings, "version": "1.0"}, ensure_ascii=False, indent=2) + "\n"
+for folder in ["MGHolidayAlarm/Resources/Localization", "AlarmWidget/Resources"]:
+    target = ROOT / folder / "Localizable.xcstrings"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(catalog)
+
+permissions = {
+    "zh-Hans": {"CFBundleDisplayName": "假日闹钟", "NSAlarmKitUsageDescription": "按您的工作日及假期规则设置系统闹钟，应用未运行时也能提醒。", "NSMicrophoneUsageDescription": "录制您自己的声音，并裁剪为闹钟铃声。"},
+    "zh-Hant": {"CFBundleDisplayName": "假日鬧鐘", "NSAlarmKitUsageDescription": "依您的工作日與假期規則設定系統鬧鐘，應用未執行時也能提醒。", "NSMicrophoneUsageDescription": "錄製您自己的聲音，並裁剪為鬧鐘鈴聲。"},
+    "en": {"CFBundleDisplayName": "Holiday Alarm", "NSAlarmKitUsageDescription": "Schedule system alarms using your workday and holiday rules, even when the app is not running.", "NSMicrophoneUsageDescription": "Record your own audio and trim it into an alarm sound."}
+}
+for lang, values in permissions.items():
+    for folder in ["MGHolidayAlarm/Resources", "AlarmWidget/Resources"]:
+        directory = ROOT / folder / (lang + ".lproj")
+        directory.mkdir(parents=True, exist_ok=True)
+        directory.joinpath("InfoPlist.strings").write_text("\n".join(json.dumps(k, ensure_ascii=False) + " = " + json.dumps(v, ensure_ascii=False) + ";" for k, v in values.items()) + "\n")
+print(f"Generated {len(strings)} reviewed keys in 3 languages")

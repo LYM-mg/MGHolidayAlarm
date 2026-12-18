@@ -39,9 +39,9 @@ struct HolidayCalendarView: View {
                     }.font(.caption2).foregroundStyle(.secondary)
                 }
 
-                Section(selected.formatted(.dateTime.year().month().day().weekday())) {
+                Section(selected.formatted(.dateTime.year().month().day().weekday().locale(L10n.locale))) {
                     let result = store.engine.decision(on: selected, alarm: template, overrides: store.overrides)
-                    Label(result.isWorkday ? "班 · \(result.reason)" : "休 · \(result.reason)",
+                    Label(L10n.format("calendar.decision", L10n.tr(result.isWorkday ? "班" : "休"), result.reason),
                           systemImage: result.isWorkday ? "briefcase.fill" : "leaf.fill")
                         .font(.headline).foregroundStyle(result.isWorkday ? .orange : .green)
                     if !result.hasCoverage {
@@ -52,12 +52,12 @@ struct HolidayCalendarView: View {
                         store.authorized && store.didVerifySchedule && calendar.isDate($0.date, inSameDayAs: selected) && (alarmID == nil || $0.alarmID == alarmID)
                     }
                     ForEach(occurrences) { occurrence in
-                        Label("系统已登记 · \(occurrence.date.formatted(date: .omitted, time: .shortened))", systemImage: "alarm.fill")
+                        Label(L10n.format("calendar.registered", occurrence.date.formatted(.dateTime.hour().minute().locale(L10n.locale))), systemImage: "alarm.fill")
                             .font(.subheadline)
                     }
-                    Button("\(selected.formatted(.dateTime.month().day()))休息，所有闹钟不响") { Task { await store.setOverride(.rest, date: selected) } }
+                    Button(L10n.format("calendar.rest", selected.formatted(.dateTime.month().day().locale(L10n.locale)))) { Task { await store.setOverride(.rest, date: selected) } }
                         .accessibilityIdentifier("markDayRest")
-                    Button("\(selected.formatted(.dateTime.month().day()))上班，所有闹钟照常响") { Task { await store.setOverride(.work, date: selected) } }
+                    Button(L10n.format("calendar.work", selected.formatted(.dateTime.month().day().locale(L10n.locale)))) { Task { await store.setOverride(.work, date: selected) } }
                         .accessibilityIdentifier("markDayWork")
                     Button("恢复地区规则", role: .destructive) { Task { await store.setOverride(nil, date: selected) } }
                 }
@@ -67,7 +67,7 @@ struct HolidayCalendarView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                     if alarmID == nil {
                         Button("桌面组件使用此地区", systemImage: "square.grid.2x2") { store.setWidgetRegion(region) }
-                        Text("组件当前地区：\(store.widgetRegion.title)").font(.caption).foregroundStyle(.secondary)
+                        Text(L10n.format("calendar.region", store.widgetRegion.title)).font(.caption).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -93,8 +93,8 @@ struct HolidayCalendarView: View {
                     .accessibilityIdentifier("nextMonth")
             }.padding(.vertical, 8)
             HStack {
-                ForEach(["一", "二", "三", "四", "五", "六", "日"], id: \.self) { day in
-                    Text(day).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
+                ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) { day in
+                    Text(L10n.displayCalendar.veryShortStandaloneWeekdaySymbols[day - 1]).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
                 }
             }
             let days = store.engine.monthDays(containing: month)
@@ -106,6 +106,12 @@ struct HolidayCalendarView: View {
             }
         }
         .buttonStyle(.plain)
+        .contentShape(Rectangle())
+        .simultaneousGesture(DragGesture(minimumDistance: 35).onEnded { value in
+            guard abs(value.translation.width) > 55,
+                  abs(value.translation.width) > abs(value.translation.height) * 1.3 else { return }
+            withAnimation(.easeInOut(duration: 0.2)) { moveMonth(value.translation.width < 0 ? 1 : -1) }
+        })
     }
 
     private func dayCell(_ day: Date) -> some View {
@@ -122,7 +128,7 @@ struct HolidayCalendarView: View {
                     Text("\(calendar.component(.day, from: day))").font(.system(.body, design: .rounded, weight: .semibold))
                     if manual { Image(systemName: "pencil.circle.fill").font(.system(size: 8)) }
                 }
-                Text(result.hasCoverage ? (result.isWorkday ? "班" : "休") : "待更新")
+                Text(L10n.tr(result.hasCoverage ? (result.isWorkday ? "班" : "休") : "待更新"))
                     .font(.system(size: result.hasCoverage ? 11 : 9, weight: .medium))
                     .foregroundStyle(isSelected ? .white : result.hasCoverage ? tint : .secondary)
                 Circle().fill(registered ? Color.orange : .clear).frame(width: 4, height: 4)
@@ -137,7 +143,8 @@ struct HolidayCalendarView: View {
             }
         }
         .accessibilityIdentifier("calendarDay-\(store.engine.key(for: day))")
-        .accessibilityLabel("\(day.formatted(.dateTime.month().day()))，\(result.hasCoverage ? result.isWorkday ? "班" : "休" : "数据待更新")，\(result.reason)\(manual ? "，手动覆盖" : "")\(registered ? "，已有系统闹钟" : "")")
+        .accessibilityLabel([day.formatted(.dateTime.month().day().locale(L10n.locale)), L10n.tr(result.hasCoverage ? (result.isWorkday ? "班" : "休") : "数据待更新"), result.reason,
+            manual ? L10n.tr("手动覆盖") : "", registered ? L10n.tr("已有系统闹钟") : ""].filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -150,7 +157,7 @@ struct HolidayCalendarView: View {
     }
 
     private func legend(_ text: String, color: Color) -> some View {
-        Text(text).fontWeight(.bold).foregroundStyle(color)
+        Text(L10n.tr(text)).fontWeight(.bold).foregroundStyle(color)
             .padding(.horizontal, 6).padding(.vertical, 3).background(color.opacity(0.1), in: Capsule())
     }
 }

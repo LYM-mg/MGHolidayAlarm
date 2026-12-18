@@ -8,10 +8,13 @@
     "development": "en",
     "supported": [
       "Base",
+      "zh-Hans",
+      "zh-Hant",
     ],
   },
   "files": [
     { "path": "AlarmWidgetExtension.entitlements" },
+    { "path": "MGHolidayAlarm.entitlements" },
     {
       "kind": "folder",
       "path": "MGHolidayAlarm",
@@ -22,7 +25,7 @@
         {
           "target": "MGHolidayAlarm",
           "exclusions": [
-            "Info.plist",
+            "Resources/Info.plist",
           ],
         },
       ],
@@ -83,13 +86,14 @@
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
-        "CODE_SIGN_ENTITLEMENTS": "MGHolidayAlarm/MGHolidayAlarm.entitlements",
+        "CODE_SIGN_ENTITLEMENTS": "MGHolidayAlarm.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
         "DEVELOPMENT_TEAM": "H54L47S422",
         "ENABLE_PREVIEWS": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
-        "INFOPLIST_FILE": "MGHolidayAlarm/Info.plist",
+        "INFOPLIST_FILE": "MGHolidayAlarm/Resources/Info.plist",
+        "INFOPLIST_KEY_NSMicrophoneUsageDescription": "录制您自己的声音，并裁剪为闹钟铃声。",
         "INFOPLIST_KEY_NSSupportsLiveActivities": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents": "YES",
@@ -101,7 +105,7 @@
           "$(inherited)",
           "@executable_path/Frameworks",
         ],
-        "MARKETING_VERSION": "1.0",
+        "MARKETING_VERSION": "1.0.0",
         "PRODUCT_BUNDLE_IDENTIFIER": "com.chiefsecurities.mgholidayalarm",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "REGISTER_APP_GROUPS": "YES",
