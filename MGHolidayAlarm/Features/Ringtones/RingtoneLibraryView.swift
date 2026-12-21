@@ -7,6 +7,7 @@ struct RingtoneLibraryView: View {
     @State private var recording = false
     @State private var recordedURL: URL?
     @State private var selection: AudioImportSelection?
+    @State private var editMode: EditMode = .inactive
 
     var body: some View {
         NavigationStack {
@@ -31,10 +32,29 @@ struct RingtoneLibraryView: View {
                             Spacer()
                             Button(L10n.tr("试听"), systemImage: "play.circle") { store.preview(sound) }.labelStyle(.iconOnly)
                         }
-                    }
-                    Button(L10n.tr("停止试听"), systemImage: "stop.circle") { store.stopPreview() }
+                    }.onMove { store.moveRingtones(from: $0, to: $1) }
                 }
             }.navigationTitle(L10n.tr("铃声库"))
+                .environment(\.editMode, $editMode)
+                .toolbar {
+                    if store.ringtones.count > 1 {
+                        Button(L10n.tr(editMode.isEditing ? "确定" : "排序")) {
+                            withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                        }
+                    }
+                }
+                .safeAreaInset(edge: .bottom) {
+                    if let name = store.previewName {
+                        HStack(spacing: 16) {
+                            Label(name, systemImage: "waveform").lineLimit(1)
+                            Spacer(minLength: 0)
+                            Button(L10n.tr(store.previewPaused ? "继续" : "暂停"), systemImage: store.previewPaused ? "play.fill" : "pause.fill") {
+                                store.togglePreviewPause()
+                            }.labelStyle(.iconOnly)
+                            Button(L10n.tr("停止试听"), systemImage: "stop.fill") { store.stopPreview() }.labelStyle(.iconOnly)
+                        }.padding().background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18)).padding(.horizontal)
+                    }
+                }
                 .disabled(store.isBusy || store.loadFailed)
                 .fileImporter(isPresented: $importing, allowedContentTypes: [.audio]) { result in
                     switch result {

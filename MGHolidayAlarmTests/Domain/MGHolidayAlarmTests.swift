@@ -43,6 +43,26 @@ struct MGHolidayAlarmTests {
         #expect(!engine.decision(on: date(1, 4), alarm: alarm, overrides: ["2026-01-04": .rest]).isWorkday)
     }
 
+    @Test func oneTimeAlarmUsesItsDateOnceAndIgnoresHolidayOverrides() throws {
+        var alarm = SmartAlarm()
+        alarm.oneTimeDate = date(1, 1)
+        let expected = date(1, 1, hour: 7, minute: 30)
+        #expect(engine.occurrences(for: alarm, after: date(2025, 1, 1), overrides: ["2026-01-01": .rest]) == [expected])
+        #expect(engine.occurrences(for: alarm, after: expected, overrides: [:]).isEmpty)
+        #expect(try JSONDecoder().decode(SmartAlarm.self, from: JSONEncoder().encode(alarm)) == alarm)
+    }
+
+    @Test func alternateSaturdaysUseAnAnchorAcrossYears() {
+        var alarm = SmartAlarm()
+        alarm.skipsHolidays = false
+        alarm.workingSaturdayAnchor = date(2025, 12, 31)
+        #expect(engine.decision(on: date(2025, 12, 20), alarm: alarm, overrides: [:]).isWorkday)
+        #expect(engine.decision(on: date(1, 3), alarm: alarm, overrides: [:]).isWorkday)
+        #expect(!engine.decision(on: date(1, 10), alarm: alarm, overrides: [:]).isWorkday)
+        #expect(engine.decision(on: date(1, 10), alarm: alarm, overrides: ["2026-01-10": .work]).isWorkday)
+        #expect(engine.decision(on: date(1, 17), alarm: alarm, overrides: [:]).isWorkday)
+    }
+
     @Test func makeupSundayRingsAndHolidayThursdayDoesNot() {
         #expect(engine.decision(on: date(1, 4), alarm: SmartAlarm(), overrides: [:]).isWorkday)
         #expect(!engine.decision(on: date(1, 1), alarm: SmartAlarm(), overrides: [:]).isWorkday)

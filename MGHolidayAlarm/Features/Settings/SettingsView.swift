@@ -6,6 +6,16 @@ struct SettingsView: View {
     @AppStorage(L10n.languageKey, store: L10n.preferences) private var language = "zh-Hans"
     @AppStorage(AppAppearance.storageKey) private var appearance = "system"
 
+    private func sourcePage(region: HolidayRegion, year: Int) -> URL? {
+        switch region {
+        case .cn: URL(string: "https://www.gov.cn/zhengce/zhengcewenjianku/")
+        case .hk: URL(string: "https://www.gov.hk/en/about/abouthk/holiday/\(year).htm")
+        case .us: URL(string: "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/")
+        case .germany: URL(string: "https://date.nager.at/api/v3/PublicHolidays/\(year)/DE")
+        case .bavaria: URL(string: "https://www.gesetze-bayern.de/Content/Document/BayFTG")
+        }
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -44,28 +54,34 @@ struct SettingsView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                     if let error = store.widgetSyncError { Label(error, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.red) }
                 }
+                Section(L10n.tr("帮助与关于")) {
+                    NavigationLink(L10n.tr("帮助")) { AppHelpView() }
+                    NavigationLink(L10n.tr("反馈")) { FeedbackView(rating: false) }
+                    NavigationLink(L10n.tr("关于假日闹钟")) { AppAboutView() }
+                }
                 Section(L10n.tr("离线数据与来源")) {
                     ForEach(HolidayRegion.allCases) { region in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(region.title).font(.headline)
-                            let data = store.engine.datasets.filter { $0.region == region }.sorted { $0.year < $1.year }
+                            let data = store.engine.datasets.filter { $0.region == region && $0.year >= 2020 }.sorted { $0.year < $1.year }
                             Text(L10n.format("settings.years", data.map { String($0.year) }.joined(separator: ", "))).font(.caption).foregroundStyle(.secondary)
                             ForEach(data, id: \.year) { item in
                                 if let first = item.source.split(separator: " ").first, let url = URL(string: String(first)) {
                                     Link(L10n.format("settings.source", String(item.year)), destination: url).font(.caption)
                                 }
                             }
+                            let nextYear = L10n.displayCalendar.component(.year, from: .now) + 1
+                            if !data.contains(where: { $0.year == nextYear }), let url = sourcePage(region: region, year: nextYear) {
+                                Link(destination: url) {
+                                    Text(L10n.format("settings.source", String(nextYear)) + " · " + L10n.tr("尚未内置"))
+                                }.font(.caption)
+                            }
                         }.padding(.vertical, 4)
                     }
                     Text(L10n.tr("香港为公众假期，不等同于法定假日。美国为全国公共假日；德国支持全国与巴伐利亚州示例，不代表全欧洲。请以官方公告及雇主安排为准。"))
                         .font(.footnote).foregroundStyle(.secondary)
-                }
-                Section(L10n.tr("当前版本")) {
-                    Text("\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"))")
-                        .accessibilityIdentifier("appVersion")
-                    Text(L10n.tr("iOS 26+ · 本地优先体验版"))
-                    Text(L10n.tr("音频与录音只保存在本机共享容器，不上传。未接入内购或年度数据自动更新。"))
-                        .font(.footnote).foregroundStyle(.secondary)
+                    Link(L10n.tr("节气来源：香港天文台（2020–2030）"), destination: URL(string: "https://www.hko.gov.hk/en/gts/time/conversion.htm")!)
+                        .font(.caption)
                 }
             }.navigationTitle(L10n.tr("设置"))
         }

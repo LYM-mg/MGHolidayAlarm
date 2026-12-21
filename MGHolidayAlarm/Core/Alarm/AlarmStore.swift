@@ -41,11 +41,15 @@ final class AlarmStore {
     private(set) var isBusy = false
     private(set) var authorized = false
     private(set) var didVerifySchedule = false
+    private(set) var reachedSystemAlarmLimit = false
     private(set) var loadFailed = false
     private(set) var widgetRegion: HolidayRegion = .cn
     private(set) var widgetSyncError: String?
     var errorMessage: String?
     private var player: AVAudioPlayer?
+    private var previewMonitor: Task<Void, Never>?
+    private(set) var previewName: String?
+    private(set) var previewPaused = false
     private let manager = AlarmManager.shared
     private let fileURL: URL
     private var handledActionIDs: Set<UUID> = []
@@ -151,6 +155,7 @@ final class AlarmStore {
 
     func refresh(requestPermission: Bool = false) async {
         guard !isBusy, !loadFailed else { return }
+        if requestPermission { errorMessage = nil }
         isBusy = true
         defer { isBusy = false; publishWidgetSnapshot() }
         do { try await reconcile(requestPermission: requestPermission) }
@@ -159,6 +164,7 @@ final class AlarmStore {
 
     private func reconcile(requestPermission: Bool) async throws {
         didVerifySchedule = false
+        reachedSystemAlarmLimit = false
         if manager.authorizationState == .notDetermined, requestPermission {
             _ = try await manager.requestAuthorization()
         }
@@ -187,16 +193,21 @@ final class AlarmStore {
         }
         state.scheduled.removeAll { !actualIDs.contains($0.id) || ($0.date <= now && !activeIDs.contains($0.id)) }
         let enabled = alarms.filter(\.isEnabled)
-        // App policy, not an asserted AlarmKit limit. Divide the budget fairly.
-        let perAlarm = max(1, 28 / max(1, enabled.count))
-        var desired: [(SmartAlarm, Date, String)] = []
-        for alarm in enabled {
+        // Allocate first occurrences before second occurrences, without reserving unused slots.
+        let enabledIDs = Set(enabled.map(\.id))
+        let activeCount = state.scheduled.filter { activeIDs.contains($0.id) && enabledIDs.contains($0.alarmID) }.count
+        let candidates = enabled.flatMap { alarm in
             let fingerprint = "activity-v2|" + L10n.language + "|" + alarm.schedulingFingerprint
-            let activeCount = state.scheduled.filter { $0.alarmID == alarm.id && activeIDs.contains($0.id) }.count
-            for date in engine.occurrences(for: alarm, after: now, overrides: overrides).prefix(max(0, perAlarm - activeCount)) {
-                desired.append((alarm, date, fingerprint))
+            let activeDates = Set(state.scheduled.filter { $0.alarmID == alarm.id && activeIDs.contains($0.id) }.map(\.date))
+            return engine.occurrences(for: alarm, after: now, overrides: overrides).filter { !activeDates.contains($0) }.enumerated().map { index, date in
+                (round: index, alarm: alarm, date: date, fingerprint: fingerprint)
             }
         }
+        let desired = candidates.sorted {
+            if $0.round != $1.round { return $0.round < $1.round }
+            if $0.date != $1.date { return $0.date < $1.date }
+            return $0.alarm.id.uuidString < $1.alarm.id.uuidString
+        }.prefix(max(0, HolidayEngine.schedulingBudget - activeCount)).map { ($0.alarm, $0.date, $0.fingerprint) }
         let keep = state.scheduled.filter { entry in
             (activeIDs.contains(entry.id) && enabled.contains { $0.id == entry.alarmID }) ||
                 desired.contains { $0.0.id == entry.alarmID && $0.1 == entry.date && $0.2 == entry.fingerprint }
@@ -206,7 +217,7 @@ final class AlarmStore {
         for id in actualIDs.subtracting(keepIDs) { try manager.cancel(id: id) }
         state.scheduled = keep
         try persist()
-        for (alarm, date, fingerprint) in desired.sorted(by: { $0.1 < $1.1 }) {
+        for (alarm, date, fingerprint) in desired {
             if state.scheduled.contains(where: { $0.alarmID == alarm.id && $0.date == date && $0.fingerprint == fingerprint }) { continue }
             let entry = ScheduledOccurrence(id: UUID(), alarmID: alarm.id, date: date, fingerprint: fingerprint)
             let presentation = AlarmPresentation(alert: AlarmPresentation.Alert(
@@ -225,7 +236,12 @@ final class AlarmStore {
                 schedule: .fixed(date), attributes: attributes,
                 secondaryIntent: TrackHolidaySnoozeIntent(alarmID: entry.id, label: alarm.label, minutes: alarm.effectiveSnoozeMinutes),
                 sound: ringtone.map { .named($0.filename) } ?? .default)
-            _ = try await manager.schedule(id: entry.id, configuration: configuration)
+            do {
+                _ = try await manager.schedule(id: entry.id, configuration: configuration)
+            } catch AlarmManager.AlarmError.maximumLimitReached {
+                reachedSystemAlarmLimit = true
+                break
+            }
             state.scheduled.append(entry)
             try persist()
         }
@@ -258,17 +274,51 @@ final class AlarmStore {
     }
 
     func preview(_ ringtone: Ringtone) {
+        stopPreview()
         do {
-            player?.stop()
             try AVAudioSession.sharedInstance().setCategory(.playback)
             try AVAudioSession.sharedInstance().setActive(true)
             player = try AVAudioPlayer(contentsOf: AudioProcessor.ensureAvailable(ringtone.filename))
-            player?.play()
-        } catch { errorMessage = error.localizedDescription }
+            guard player?.play() == true else { throw CocoaError(.fileReadUnknown) }
+            previewName = ringtone.name
+            previewMonitor = Task { [weak self] in
+                while !Task.isCancelled {
+                    do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
+                    guard let self else { return }
+                    if !self.previewPaused && self.player?.isPlaying != true {
+                        self.stopPreview()
+                        return
+                    }
+                }
+            }
+        } catch { stopPreview(); errorMessage = error.localizedDescription }
+    }
+
+    func togglePreviewPause() {
+        guard let player, previewName != nil else { return }
+        if previewPaused {
+            if player.play() { previewPaused = false } else { stopPreview() }
+        } else {
+            player.pause()
+            previewPaused = true
+        }
+    }
+
+    func moveRingtones(from offsets: IndexSet, to destination: Int) {
+        guard !isBusy, !loadFailed else { return }
+        let previous = state.ringtones
+        state.ringtones.move(fromOffsets: offsets, toOffset: destination)
+        do { try persist() }
+        catch { state.ringtones = previous; errorMessage = error.localizedDescription }
     }
 
     func stopPreview() {
+        previewMonitor?.cancel()
+        previewMonitor = nil
         player?.stop()
+        player = nil
+        previewName = nil
+        previewPaused = false
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 }

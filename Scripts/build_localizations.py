@@ -4,6 +4,70 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = """
+已达到系统闹钟容量，部分日期尚未排程。|已達到系統鬧鐘容量，部分日期尚未排程。|The system alarm limit was reached. Some dates are not scheduled yet.
+未选择重复日|未選擇重複日|No repeat days selected
+节气来源：香港天文台（2020–2030）|節氣來源：香港天文台（2020–2030）|Solar terms: Hong Kong Observatory (2020–2030)
+尚未内置|尚未內建|Not bundled yet
+排序|排序|Reorder
+暂停|暫停|Pause
+帮助与关于|說明與關於|Help & About
+帮助|說明|Help
+反馈|意見回饋|Feedback
+关于假日闹钟|關於假日鬧鐘|About Holiday Alarm
+检查更新|檢查更新|Check for updates
+去评分|前往評分|Rate the app
+功能介绍|功能介紹|Version history
+条款与规则|條款與規則|Terms & guidelines
+反馈内容|意見內容|Message
+打开邮件草稿|開啟郵件草稿|Open email draft
+无法打开邮件应用|無法開啟郵件 App|Unable to open a mail app
+已发布|已發佈|Released
+开发中|開發中|In development
+新建闹钟后选择时间与重复方式，再允许系统闹钟权限。|新增鬧鐘後選擇時間與重複方式，再允許系統鬧鐘權限。|Create an alarm, choose its time and repeat mode, then grant system alarm access.
+在日历中查看休假、补班与已登记的系统排程。|在日曆中查看休假、補班與已登記的系統排程。|Use the calendar to see holidays, make-up workdays, and registered system alarms.
+闹钟依赖系统权限与设备设置；重要事项请使用备用提醒。假期数据仅供参考。只导入有权使用的音频。录音和铃声保存在本机；仅在你主动发送邮件时，反馈内容才会离开应用。|鬧鐘仰賴系統權限與裝置設定；重要事項請使用備用提醒。假期資料僅供參考。只匯入有權使用的音訊。錄音和鈴聲儲存在本機；僅在你主動傳送郵件時，意見內容才會離開應用程式。|Alarms depend on system permissions and device settings; use a backup reminder for important events. Holiday data is for reference only. Import only audio you have the right to use. Recordings and sounds stay on your device. Feedback leaves the app only when you choose to send an email.
+一次性闹钟、大小周、排程优化与同步反馈。|一次性鬧鐘、大小週、排程最佳化與同步提示。|One-time alarms, alternate Saturdays, improved scheduling, and sync feedback.
+农历月历、角标与快速日期跳转。|農曆月曆、角標與快速日期跳轉。|Lunar calendar, day badges, and quick date navigation.
+自定义铃声排序及浮动试听控制。|自訂鈴聲排序及浮動試聽控制。|Custom sound reordering and floating preview controls.
+帮助、邮件反馈、评分与版本记录。|說明、郵件意見回饋、評分與版本記錄。|Help, email feedback, ratings, and version history.
+AlarmKit 假期闹钟、自定义贪睡与离线地区日历。|AlarmKit 假期鬧鐘、自訂貪睡與離線地區日曆。|AlarmKit holiday alarms, configurable snooze, and offline regional calendars.
+铃声导入、录音、波形裁剪与试听。|鈴聲匯入、錄音、波形裁剪與試聽。|Sound importing, recording, waveform trimming, and previews.
+桌面组件、灵动岛，以及三语与主题设置。|主畫面小工具、動態島，以及三語與主題設定。|Home Screen widgets, Dynamic Island, three languages, and appearance settings.
+小寒|小寒|Minor Cold
+大寒|大寒|Major Cold
+立春|立春|Beginning of Spring
+雨水|雨水|Rain Water
+惊蛰|驚蟄|Awakening of Insects
+春分|春分|Spring Equinox
+清明|清明|Clear and Bright
+谷雨|穀雨|Grain Rain
+立夏|立夏|Beginning of Summer
+小满|小滿|Grain Buds
+芒种|芒種|Grain in Ear
+夏至|夏至|Summer Solstice
+小暑|小暑|Minor Heat
+大暑|大暑|Major Heat
+立秋|立秋|Beginning of Autumn
+处暑|處暑|End of Heat
+白露|白露|White Dew
+秋分|秋分|Autumn Equinox
+寒露|寒露|Cold Dew
+霜降|霜降|Frost Descent
+立冬|立冬|Beginning of Winter
+小雪|小雪|Minor Snow
+大雪|大雪|Major Snow
+冬至|冬至|Winter Solstice
+一次性|一次性|One-time
+重复|重複|Repeating
+重复方式|重複方式|Repeat mode
+响铃日期|響鈴日期|Alarm date
+选择补班周内的一天|選擇補班週內的一天|Select a date in a working Saturday week
+大小周|大小週|Alternate Saturdays
+工作日|工作日|Weekdays
+同步完成|同步完成|Sync complete
+确定|確定|Done
+暂无可排程日期，请检查响铃时间、作息和假期数据。|暫無可排程日期，請檢查響鈴時間、作息和假期資料。|No upcoming alarms. Check the alarm date, work schedule, and holiday data.
+重复闹钟预排未来 90 天，全应用最多 48 次，优先保留每个闹钟的下一次响铃。请定期打开应用补充。|重複鬧鐘預排未來 90 天，全應用最多 48 次，優先保留每個鬧鐘的下一次響鈴。請定期開啟應用補充。|Repeating alarms are planned up to 90 days ahead, with up to 48 occurrences across the app. Each alarm's next occurrence takes priority. Open the app regularly to refill the schedule.
 个性化|個人化|Personalization
 语言|語言|Language
 外观主题|外觀主題|Appearance
@@ -265,7 +329,8 @@ for line in EN_HOLIDAYS.strip().splitlines():
     en, hans, hant = line.split("|")
     put(en, hans, hant, en)
 
-catalog = json.dumps({"sourceLanguage": "zh-Hans", "strings": strings, "version": "1.0"}, ensure_ascii=False, indent=2) + "\n"
+catalog = json.dumps({"sourceLanguage": "zh-Hans", "strings": strings, "version": "1.0"},
+                     ensure_ascii=False, indent=2, sort_keys=True, separators=(",", " : ")) + "\n"
 for folder in ["MGHolidayAlarm/Resources/Localization", "AlarmWidget/Resources"]:
     target = ROOT / folder / "Localizable.xcstrings"
     target.parent.mkdir(parents=True, exist_ok=True)

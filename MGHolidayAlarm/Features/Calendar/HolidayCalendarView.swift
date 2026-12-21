@@ -6,7 +6,14 @@ struct HolidayCalendarView: View {
     @State private var month = Date.now
     @State private var region = HolidayRegion.cn
     @State private var alarmID: UUID?
+    @State private var jumpDate = Date.now
+    @State private var showingDatePicker = false
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
+    private static let solarTerms: [String: String] = {
+        guard let url = Bundle.main.url(forResource: "solar-terms", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [:] }
+        return (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
+    }()
     private var calendar: Calendar { store.engine.calendar }
     private var template: SmartAlarm {
         if let alarm = store.alarms.first(where: { $0.id == alarmID }) { return alarm }
@@ -74,6 +81,21 @@ struct HolidayCalendarView: View {
             .navigationTitle("假期日历")
             .toolbar { Button("今天") { selected = .now; month = .now }.accessibilityIdentifier("calendarToday") }
             .disabled(store.isBusy || store.loadFailed)
+            .sheet(isPresented: $showingDatePicker) {
+                VStack {
+                    HStack {
+                        Button(L10n.tr("取消")) { showingDatePicker = false }.accessibilityIdentifier("calendarCancelJump")
+                        Spacer()
+                        Button(L10n.tr("确定")) {
+                            selected = jumpDate
+                            month = jumpDate
+                            showingDatePicker = false
+                        }.fontWeight(.semibold).accessibilityIdentifier("calendarConfirmJump")
+                    }
+                    DatePicker(L10n.tr("响铃日期"), selection: $jumpDate, displayedComponents: .date)
+                        .datePickerStyle(.wheel).labelsHidden().accessibilityIdentifier("calendarJumpPicker")
+                }.padding().presentationDetents([.medium])
+            }
             .onAppear { region = store.widgetRegion }
             .onChange(of: store.alarms.map(\.id)) { _, ids in
                 if let alarmID, !ids.contains(alarmID) { self.alarmID = nil }
@@ -87,7 +109,12 @@ struct HolidayCalendarView: View {
                 Button("上个月", systemImage: "chevron.left") { moveMonth(-1) }.labelStyle(.iconOnly)
                     .accessibilityIdentifier("previousMonth")
                 Spacer()
-                Text(month, format: .dateTime.year().month(.wide)).font(.title3.bold())
+                Button {
+                    jumpDate = selected
+                    showingDatePicker = true
+                } label: {
+                    Text(month, format: .dateTime.year().month(.wide)).font(.title3.bold())
+                }.accessibilityIdentifier("calendarJumpDate")
                 Spacer()
                 Button("下个月", systemImage: "chevron.right") { moveMonth(1) }.labelStyle(.iconOnly)
                     .accessibilityIdentifier("nextMonth")
@@ -122,20 +149,35 @@ struct HolidayCalendarView: View {
             calendar.isDate($0.date, inSameDayAs: day) && (alarmID == nil || $0.alarmID == alarmID)
         }
         let tint: Color = result.isWorkday ? .orange : .green
+        let key = store.engine.key(for: day)
+        let records = store.engine.datasets.filter { template.regions.contains($0.region) && $0.year == calendar.component(.year, from: day) }.flatMap(\.days)
+        let holiday = records.first { $0.date == key && $0.isOffDay }
+        let makeup = records.contains { $0.date == key && !$0.isOffDay }
+        let showBadge = alarmID == nil || manual || (template.oneTimeDate == nil && template.skipsHolidays && (holiday != nil || makeup))
+        let expected = alarmID != nil && template.isEnabled && result.isWorkday &&
+            (calendar.date(bySettingHour: template.hour, minute: template.minute, second: 0, of: day) ?? .distantPast) > .now
+        let pending = !result.hasCoverage || (expected && !registered && !showBadge)
+        let badge = pending ? L10n.tr("待更新") : showBadge ? L10n.tr(result.isWorkday ? "班" : "休") : ""
+        let term = Self.solarTerms[key]
+        let subtitle = holiday.map { L10n.tr($0.name) } ?? term.map { L10n.tr($0) } ?? lunarLabel(day)
+        let subtitleColor: Color = holiday != nil ? .red : term != nil ? .green : .secondary
         return Button { selected = day } label: {
             VStack(spacing: 3) {
                 HStack(spacing: 2) {
                     Text("\(calendar.component(.day, from: day))").font(.system(.body, design: .rounded, weight: .semibold))
                     if manual { Image(systemName: "pencil.circle.fill").font(.system(size: 8)) }
                 }
-                Text(L10n.tr(result.hasCoverage ? (result.isWorkday ? "班" : "休") : "待更新"))
-                    .font(.system(size: result.hasCoverage ? 11 : 9, weight: .medium))
-                    .foregroundStyle(isSelected ? .white : result.hasCoverage ? tint : .secondary)
+                Text(subtitle).font(.system(size: 9)).lineLimit(1)
+                    .foregroundStyle(isSelected ? Color.white.opacity(0.85) : subtitleColor)
                 Circle().fill(registered ? Color.orange : .clear).frame(width: 4, height: 4)
             }
             .frame(maxWidth: .infinity).frame(height: 64)
             .foregroundStyle(isSelected ? .white : .primary)
             .background(isSelected ? Color(red: 0.24, green: 0.43, blue: 0.36) : tint.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+            .overlay(alignment: .topTrailing) {
+                Text(badge).font(.system(size: 8, weight: .semibold)).padding(3)
+                    .foregroundStyle(isSelected ? .white : pending ? .secondary : tint)
+            }
             .overlay {
                 if calendar.isDateInToday(day) {
                     RoundedRectangle(cornerRadius: 12).strokeBorder(Color.orange.opacity(0.65), lineWidth: 1.5)
@@ -143,9 +185,22 @@ struct HolidayCalendarView: View {
             }
         }
         .accessibilityIdentifier("calendarDay-\(store.engine.key(for: day))")
-        .accessibilityLabel([day.formatted(.dateTime.month().day().locale(L10n.locale)), L10n.tr(result.hasCoverage ? (result.isWorkday ? "班" : "休") : "数据待更新"), result.reason,
+        .accessibilityLabel([day.formatted(.dateTime.month().day().locale(L10n.locale)), badge, subtitle, result.reason,
             manual ? L10n.tr("手动覆盖") : "", registered ? L10n.tr("已有系统闹钟") : ""].filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func lunarLabel(_ date: Date) -> String {
+        var lunar = Calendar(identifier: .chinese)
+        lunar.timeZone = calendar.timeZone
+        let parts = lunar.dateComponents([.month, .day], from: date)
+        let months = ["正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "冬月", "腊月"]
+        let days = ["初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十", "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"]
+        guard let day = parts.day, (1...30).contains(day), let month = parts.month, (1...12).contains(month) else { return "" }
+        if L10n.language == "en" { return day == 1 ? "M\(month)" : "D\(day)" }
+        if day != 1 { return days[day - 1] }
+        let leap = parts.isLeapMonth == true ? (L10n.language == "zh-Hant" ? "閏" : "闰") : ""
+        return leap + (month == 12 && L10n.language == "zh-Hant" ? "臘月" : months[month - 1])
     }
 
     private func moveMonth(_ offset: Int) {

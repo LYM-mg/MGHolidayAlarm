@@ -18,11 +18,31 @@ struct AlarmEditorView: View {
                     TextField(L10n.tr("闹钟名称"), text: $draft.label).accessibilityIdentifier("alarmLabel")
                     Toggle(L10n.tr("开启闹钟"), isOn: $draft.isEnabled).accessibilityIdentifier("alarmEnabled")
                 }
+                Section {
+                    Picker(L10n.tr("重复方式"), selection: Binding(get: { draft.oneTimeDate != nil }, set: { once in
+                        draft.oneTimeDate = once ? .now : nil
+                    })) {
+                        Text(L10n.tr("重复")).tag(false)
+                        Text(L10n.tr("一次性")).tag(true)
+                    }
+                    if let date = draft.oneTimeDate {
+                        DatePicker(L10n.tr("响铃日期"), selection: Binding(get: { draft.oneTimeDate ?? date }, set: { draft.oneTimeDate = $0 }), displayedComponents: .date)
+                    }
+                }
+                if draft.oneTimeDate == nil {
                 Section(L10n.tr("每周作息")) {
+                    Toggle(L10n.tr("大小周"), isOn: Binding(get: { draft.workingSaturdayAnchor != nil }, set: { enabled in
+                        draft.workingSaturdayAnchor = enabled ? .now : nil
+                    }))
+                    if let anchor = draft.workingSaturdayAnchor {
+                        DatePicker(L10n.tr("选择补班周内的一天"), selection: Binding(get: { draft.workingSaturdayAnchor ?? anchor }, set: { draft.workingSaturdayAnchor = $0 }), displayedComponents: .date)
+                    }
                     ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) { day in
+                        if day != 7 || draft.workingSaturdayAnchor == nil {
                         Toggle(L10n.weekday(day), isOn: Binding(get: { draft.weekdays.contains(day) }, set: { on in
                             if on { draft.weekdays.insert(day) } else { draft.weekdays.remove(day) }
                         }))
+                        }
                     }
                 }
                 Section {
@@ -36,6 +56,7 @@ struct AlarmEditorView: View {
                     }
                 } header: { Text(L10n.tr("假期规则")) } footer: {
                     Text(L10n.tr("多地区：任一地区放假则休息。手动日期覆盖优先于假期。时间与日期均以设备当前时区解释，旅行后请打开应用重新同步。"))
+                }
                 }
                 Section(L10n.tr("贪睡")) {
                     Picker(L10n.tr("贪睡时长"), selection: $draft.snoozeMinutes) {
@@ -54,7 +75,7 @@ struct AlarmEditorView: View {
                 }
                 Section(L10n.tr("未来响铃 · 规则预览，保存后才排程")) {
                     let dates = store.engine.occurrences(for: draft, after: .now, overrides: store.overrides)
-                    if dates.isEmpty { Text(L10n.tr("未来 60 天内无可排程日期，请检查作息与数据覆盖年份。")) }
+                    if dates.isEmpty { Text(L10n.tr("暂无可排程日期，请检查响铃时间、作息和假期数据。")) }
                     ForEach(Array(dates.prefix(5)), id: \.self) { Text($0, format: .dateTime.month().day().weekday().hour().minute()) }
                 }
             }
@@ -63,7 +84,9 @@ struct AlarmEditorView: View {
                 ToolbarItem(placement: .cancellationAction) { Button(L10n.tr("取消")) { dismiss() }.accessibilityIdentifier("cancelAlarm") }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L10n.tr("保存")) { Task { await store.save(draft); if store.errorMessage == nil { dismiss() } } }
-                        .disabled(store.isBusy || (draft.skipsHolidays && draft.regions.isEmpty)).accessibilityIdentifier("saveAlarm")
+                        .disabled(store.isBusy || (draft.oneTimeDate == nil && draft.skipsHolidays && draft.regions.isEmpty) ||
+                            (draft.isEnabled && draft.oneTimeDate != nil && store.engine.occurrences(for: draft, after: .now, overrides: [:]).isEmpty))
+                        .accessibilityIdentifier("saveAlarm")
                 }
             }
             .interactiveDismissDisabled(store.isBusy).disabled(store.isBusy)

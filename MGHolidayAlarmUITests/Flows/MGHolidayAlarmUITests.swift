@@ -100,6 +100,11 @@ final class MGHolidayAlarmUITests: XCTestCase {
         XCTAssertTrue(todayButton.isSelected)
         app.buttons["calendarToday"].tap()
         XCTAssertTrue(todayButton.waitForExistence(timeout: 5))
+        app.buttons["calendarJumpDate"].tap()
+        XCTAssertTrue(app.buttons["calendarConfirmJump"].waitForExistence(timeout: 5))
+        app.buttons["calendarCancelJump"].tap()
+        XCTAssertTrue(todayButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(todayButton.isSelected)
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = "Calendar-\(language)"
         attachment.lifetime = .keepAlways

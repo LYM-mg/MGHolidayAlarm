@@ -3,6 +3,22 @@ import SwiftUI
 struct AlarmListView: View {
     @Bindable var store: AlarmStore
     @State private var editing: SmartAlarm?
+    @State private var syncResult = false
+
+    private func repeatSummary(_ alarm: SmartAlarm) -> String {
+        if let date = alarm.oneTimeDate {
+            return L10n.tr("一次性") + " · " + date.formatted(.dateTime.year().month().day().locale(L10n.locale))
+        }
+        var days = alarm.weekdays
+        if alarm.workingSaturdayAnchor != nil { days.remove(7) }
+        let workweek: Set<Int> = [2, 3, 4, 5, 6]
+        let includesWorkweek = days.isSuperset(of: workweek)
+        if includesWorkweek { days.subtract(workweek) }
+        var summary = includesWorkweek ? [L10n.tr("工作日")] : []
+        summary += [2, 3, 4, 5, 6, 7, 1].filter { days.contains($0) }.map(L10n.weekday)
+        if alarm.workingSaturdayAnchor != nil { summary.append(L10n.tr("大小周")) }
+        return summary.isEmpty ? L10n.tr("未选择重复日") : summary.joined(separator: " · ")
+    }
 
     var body: some View {
         NavigationStack {
@@ -30,7 +46,7 @@ struct AlarmListView: View {
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text(alarm.timeText).font(.system(size: 42, weight: .light, design: .rounded))
                                     Text(alarm.label.isEmpty ? L10n.tr("闹钟") : alarm.label).font(.headline)
-                                    Label(L10n.tr(alarm.skipsHolidays ? "智能跳过假期 · 含补班" : "按每周作息响铃"), systemImage: "leaf")
+                                    Label(repeatSummary(alarm), systemImage: alarm.oneTimeDate == nil ? "repeat" : "calendar")
                                         .font(.caption).foregroundStyle(.secondary)
                                     let queued = store.futureScheduled.filter { $0.alarmID == alarm.id }.count
                                     Text(alarm.isEnabled ? L10n.format("alarm.queued", queued) : L10n.tr("已关闭")).font(.caption).foregroundStyle(.orange)
@@ -44,12 +60,21 @@ struct AlarmListView: View {
                 }
                 Section {
                     Label(L10n.tr("离线规则 · 系统级提醒"), systemImage: "checkmark.shield")
-                    Text(L10n.tr("最多预排未来 60 天内的 28 次提醒，由已开启闹钟均分。请在排程用完前打开应用补充；未覆盖年份不会自动排程。"))
+                    Text(L10n.tr("重复闹钟预排未来 90 天，全应用最多 48 次，优先保留每个闹钟的下一次响铃。请定期打开应用补充。"))
                         .font(.footnote).foregroundStyle(.secondary)
+                    if store.reachedSystemAlarmLimit {
+                        Text(L10n.tr("已达到系统闹钟容量，部分日期尚未排程。"))
+                            .font(.footnote).foregroundStyle(.orange)
+                    }
                     if let last = store.futureScheduled.last {
                         Text(L10n.format("alarm.last", last.date.formatted(.dateTime.year().month().day().hour().minute().locale(L10n.locale)))).font(.footnote)
                     }
-                    Button(L10n.tr("重新同步系统闹钟")) { Task { await store.refresh(requestPermission: true) } }
+                    Button(L10n.tr("重新同步系统闹钟")) {
+                        Task {
+                            await store.refresh(requestPermission: true)
+                            syncResult = store.didVerifySchedule && store.errorMessage == nil
+                        }
+                    }
                 }
             }
             .navigationTitle(L10n.tr("假日闹钟"))
@@ -62,6 +87,11 @@ struct AlarmListView: View {
             }
             .disabled(store.isBusy || store.loadFailed)
             .sheet(item: $editing) { AlarmEditorView(store: store, draft: $0) }
+            .alert(L10n.tr("同步完成"), isPresented: $syncResult) {
+                Button(L10n.tr("确定"), role: .cancel) { }
+            } message: {
+                Text(L10n.format("alarm.queued", store.futureScheduled.count) + (store.reachedSystemAlarmLimit ? "\n" + L10n.tr("已达到系统闹钟容量，部分日期尚未排程。") : ""))
+            }
         }
     }
 }

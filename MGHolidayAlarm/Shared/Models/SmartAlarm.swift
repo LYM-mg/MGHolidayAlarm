@@ -19,16 +19,21 @@ struct SmartAlarm: Codable, Identifiable, Equatable {
     var regions: Set<HolidayRegion> = [.cn]
     var weekdays: Set<Int> = [2, 3, 4, 5, 6]
     var soundID: UUID?
+    var oneTimeDate: Date?
+    var workingSaturdayAnchor: Date?
     var timeText: String { String(format: "%02d:%02d", hour, minute) }
     var schedulingFingerprint: String {
         [label, String(hour), String(minute), String(skipsHolidays),
          weekdays.sorted().map(String.init).joined(separator: ","),
          regions.map(\.rawValue).sorted().joined(separator: ","),
-         soundID?.uuidString ?? "default", String(effectiveSnoozeMinutes)].joined(separator: "|")
+         soundID?.uuidString ?? "default", String(effectiveSnoozeMinutes),
+         oneTimeDate.map { String($0.timeIntervalSinceReferenceDate) } ?? "weekly",
+         workingSaturdayAnchor.map { String($0.timeIntervalSinceReferenceDate) } ?? "fixed"].joined(separator: "|")
     }
     
     enum CodingKeys: String, CodingKey {
         case id, label, hour, minute, isEnabled, skipsHolidays, regions, weekdays, soundID, snoozeMinutes
+        case oneTimeDate, workingSaturdayAnchor
     }
     
     init() { }
@@ -44,6 +49,8 @@ struct SmartAlarm: Codable, Identifiable, Equatable {
         regions = try values.decode(Set<HolidayRegion>.self, forKey: .regions)
         weekdays = try values.decode(Set<Int>.self, forKey: .weekdays)
         soundID = try values.decodeIfPresent(UUID.self, forKey: .soundID)
+        oneTimeDate = try values.decodeIfPresent(Date.self, forKey: .oneTimeDate)
+        workingSaturdayAnchor = try values.decodeIfPresent(Date.self, forKey: .workingSaturdayAnchor)
         snoozeMinutes = min(60, max(1, try values.decodeIfPresent(Int.self, forKey: .snoozeMinutes) ?? 9))
     }
 }
