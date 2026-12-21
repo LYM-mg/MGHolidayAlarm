@@ -28,10 +28,26 @@ jobs:
         env:
           XCODE_PATH: ${{ vars.XCODE_PATH }}
         run: |
+          candidates=()
           if [[ -n "$XCODE_PATH" ]]; then
-            sudo xcode-select -s "$XCODE_PATH/Contents/Developer"
+            candidates+=("$XCODE_PATH/Contents/Developer")
+          else
+            if selected=$(xcode-select -p); then
+              candidates+=("$selected")
+            fi
+            candidates+=(/Applications/Xcode*.app/Contents/Developer)
           fi
-          xcodebuild -version
+          for developer_dir in "${candidates[@]}"; do
+            [[ -x "$developer_dir/usr/bin/xcodebuild" ]] || continue
+            echo "Checking $developer_dir"
+            if DEVELOPER_DIR="$developer_dir" xcodebuild -list -project MGHolidayAlarm.xcodeproj; then
+              DEVELOPER_DIR="$developer_dir" xcodebuild -version
+              printf 'DEVELOPER_DIR=%s\n' "$developer_dir" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          done
+          echo '::error::No configured Xcode can open MGHolidayAlarm.xcodeproj (project.xcproj format). Use a compatible Xcode via XCODE_PATH and, if necessary, a different MACOS_RUNNER.'
+          exit 1
       - name: Validate tag and default-branch ancestry
         id: version
         env:
