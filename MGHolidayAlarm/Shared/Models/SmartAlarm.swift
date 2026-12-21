@@ -94,3 +94,19 @@ struct WorkTemplate: Codable, Identifiable {
         return result
     }
 }
+
+/// Free mode permits reducing usage or keeping settings already in use.
+enum FreeEditionPolicy {
+    static func permits(_ alarm: SmartAlarm, comparedTo previous: SmartAlarm?) -> Bool {
+        if alarm.oneTimeDate == nil {
+            if alarm.regions.count > 1 && !alarm.regions.isSubset(of: previous?.regions ?? []) { return false }
+            if let value = alarm.templateID, value != previous?.templateID { return false }
+            if let value = alarm.workingSaturdayAnchor, value != previous?.workingSaturdayAnchor { return false }
+            if let value = alarm.cycle, value != previous?.cycle { return false }
+        }
+        if let value = alarm.makeupSoundID, value != previous?.makeupSoundID { return false }
+        if let value = alarm.restSoundID, value != previous?.restSoundID { return false }
+        if alarm.ringsOnRestDays == true && previous?.ringsOnRestDays != true { return false }
+        return true
+    }
+}

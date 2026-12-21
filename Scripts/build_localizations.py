@@ -4,6 +4,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = """
+版本体验|版本體驗|Edition preview
+Pro 体验|Pro 體驗|Preview Pro
+当前：Pro 版|目前：Pro 版|Current: Pro
+当前：免费版|目前：免費版|Current: Free
+仅用于本机体验，不收费。切换版本不会删除数据或取消现有闹钟。|僅供本機體驗，不收費。切換版本不會刪除資料或取消現有鬧鐘。|Local preview only. No charge. Switching editions does not delete data or cancel existing alarms.
+免费版支持 2 个闹钟、单地区假期和 1 个自定义铃声。Pro 支持 8 个闹钟、多地区、轮班与模板、批量放假和分日铃声。|免費版支援 2 個鬧鐘、單地區假期和 1 個自訂鈴聲。Pro 支援 8 個鬧鐘、多地區、輪班與範本、批次放假和分日鈴聲。|Free supports two alarms, one holiday region per alarm, and one custom sound. Pro supports eight alarms, multiple regions, shift cycles and templates, multi-alarm vacations, and sounds by day type.
+免费版放假计划只能选择一个闹钟。|免費版放假計畫只能選擇一個鬧鐘。|Free vacation plans can pause only one alarm.
+创建或修改作息模板需要 Pro。|建立或修改作息範本需要 Pro。|Creating or editing work templates requires Pro.
+多地区、大小周、轮班、共享模板和分日铃声需要 Pro。|多地區、大小週、輪班、共享範本和分日鈴聲需要 Pro。|Multiple regions, alternating Saturdays, shift cycles, shared templates, and sounds by day type require Pro.
+免费版最多添加一个自定义铃声。|免費版最多新增一個自訂鈴聲。|Free supports one custom sound.
+设置新增免费版与 Pro 体验切换，不收费且保留现有数据。|設定新增免費版與 Pro 體驗切換，不收費且保留現有資料。|Switch between Free and Pro previews in Settings, without payment or loss of existing data.
 暂无预计响铃|暫無預計響鈴|No expected alarm
 旧提醒未能取消|舊提醒未能取消|Could not cancel the previous reminder
 系统容量已满|系統容量已滿|System capacity reached
@@ -271,6 +282,7 @@ iOS 26+ · 本地优先体验版|iOS 26+ · 本機優先體驗版|iOS 26+ · Loc
 
 # Explicit format strings: preserve specifier types across all three locales.
 FORMATS = """
+edition.alarmLimit|当前版本最多新建至 %lld 个闹钟。|目前版本最多新增至 %lld 個鬧鐘。|This edition allows up to %lld alarms.
 schedule.impact|规则预览：涉及 %lld 个启用闹钟，预计取消 %lld 次已登记提醒，首次预计 %@|規則預覽：涉及 %lld 個啟用鬧鐘，預計取消 %lld 次已登記提醒，首次預計 %@|Rule preview: %lld enabled alarms, %lld registered reminders expected to be cancelled, first expected: %@
 schedule.result|本次目标：已登记 %lld 次，未登记 %lld 次；取消失败 %lld 次|本次目標：已登記 %lld 次，未登記 %lld 次；取消失敗 %lld 次|Sync targets: %lld registered, %lld not registered, %lld cancellation failures
 schedule.next|下一次已登记：%@|下一次已登記：%@|Next registered: %@

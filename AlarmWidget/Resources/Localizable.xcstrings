@@ -626,6 +626,29 @@
         }
       }
     },
+    "edition.alarmLimit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This edition allows up to %lld alarms."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前版本最多新建至 %lld 个闹钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前版本最多新增至 %lld 個鬧鐘。"
+          }
+        }
+      }
+    },
     "English" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1128,6 +1151,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "總統日"
+          }
+        }
+      }
+    },
+    "Pro 体验" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview Pro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 体验"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 體驗"
           }
         }
       }
@@ -2006,6 +2052,29 @@
         }
       }
     },
+    "仅用于本机体验，不收费。切换版本不会删除数据或取消现有闹钟。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local preview only. No charge. Switching editions does not delete data or cancel existing alarms."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅用于本机体验，不收费。切换版本不会删除数据或取消现有闹钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅供本機體驗，不收費。切換版本不會刪除資料或取消現有鬧鐘。"
+          }
+        }
+      }
+    },
     "今天" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2604,6 +2673,75 @@
         }
       }
     },
+    "免费版最多添加一个自定义铃声。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free supports one custom sound."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费版最多添加一个自定义铃声。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免費版最多新增一個自訂鈴聲。"
+          }
+        }
+      }
+    },
+    "免费版支持 2 个闹钟、单地区假期和 1 个自定义铃声。Pro 支持 8 个闹钟、多地区、轮班与模板、批量放假和分日铃声。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free supports two alarms, one holiday region per alarm, and one custom sound. Pro supports eight alarms, multiple regions, shift cycles and templates, multi-alarm vacations, and sounds by day type."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费版支持 2 个闹钟、单地区假期和 1 个自定义铃声。Pro 支持 8 个闹钟、多地区、轮班与模板、批量放假和分日铃声。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免費版支援 2 個鬧鐘、單地區假期和 1 個自訂鈴聲。Pro 支援 8 個鬧鐘、多地區、輪班與範本、批次放假和分日鈴聲。"
+          }
+        }
+      }
+    },
+    "免费版放假计划只能选择一个闹钟。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free vacation plans can pause only one alarm."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费版放假计划只能选择一个闹钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免費版放假計畫只能選擇一個鬧鐘。"
+          }
+        }
+      }
+    },
     "关于假日闹钟" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2830,6 +2968,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "冬至"
+          }
+        }
+      }
+    },
+    "创建或修改作息模板需要 Pro。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating or editing work templates requires Pro."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建或修改作息模板需要 Pro。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建立或修改作息範本需要 Pro。"
           }
         }
       }
@@ -3566,6 +3727,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "多個鬧鐘可共用作息範本，支援雙休、大小週、地區假期、手動覆寫及自訂輪班週期。"
+          }
+        }
+      }
+    },
+    "多地区、大小周、轮班、共享模板和分日铃声需要 Pro。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multiple regions, alternating Saturdays, shift cycles, shared templates, and sounds by day type require Pro."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多地区、大小周、轮班、共享模板和分日铃声需要 Pro。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多地區、大小週、輪班、共享範本和分日鈴聲需要 Pro。"
           }
         }
       }
@@ -4440,6 +4624,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開始日期"
+          }
+        }
+      }
+    },
+    "当前：Pro 版" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current: Pro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前：Pro 版"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前：Pro 版"
+          }
+        }
+      }
+    },
+    "当前：免费版" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current: Free"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前：免费版"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前：免費版"
           }
         }
       }
@@ -6215,6 +6445,29 @@
         }
       }
     },
+    "版本体验" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edition preview"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本体验"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本體驗"
+          }
+        }
+      }
+    },
     "独立作息" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7131,6 +7384,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定"
+          }
+        }
+      }
+    },
+    "设置新增免费版与 Pro 体验切换，不收费且保留现有数据。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch between Free and Pro previews in Settings, without payment or loss of existing data."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置新增免费版与 Pro 体验切换，不收费且保留现有数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定新增免費版與 Pro 體驗切換，不收費且保留現有資料。"
           }
         }
       }

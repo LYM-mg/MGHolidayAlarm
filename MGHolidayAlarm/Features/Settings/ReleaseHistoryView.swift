@@ -6,7 +6,8 @@ private struct ReleaseEntry: Identifiable {
     var highlights: [String]
 
     static let history = [
-        ReleaseEntry(id: "1.0.3", released: false, highlights: [
+        ReleaseEntry(id: "1.0.4", released: false, highlights: ["设置新增免费版与 Pro 体验切换，不收费且保留现有数据。"]),
+        ReleaseEntry(id: "1.0.3", released: true, highlights: [
             "闹钟列表显示下一次已登记提醒和最近的排程缺口。",
             "同步保留未变更的提醒，并报告部分失败。",
             "保存放假计划或作息模板前可查看排程影响。"

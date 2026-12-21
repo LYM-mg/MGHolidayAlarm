@@ -27,7 +27,11 @@ struct AlarmListView: View {
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 12) {
-                        Label(L10n.tr("让假期，自然醒"), systemImage: "sun.horizon.fill").font(.headline).foregroundStyle(.orange)
+                        HStack {
+                            Label(L10n.tr("让假期，自然醒"), systemImage: "sun.horizon.fill").font(.headline).foregroundStyle(.orange)
+                            Spacer()
+                            if store.isProPreview { VIPBadge() }
+                        }
                         if store.authorized, store.didVerifySchedule, let next = store.futureScheduled.first {
                             Text(next.date, format: .dateTime.hour().minute()).font(.system(size: 48, weight: .light, design: .rounded))
                             Text(L10n.format("alarm.next", next.date.formatted(.dateTime.month().day().weekday().locale(L10n.locale)))).foregroundStyle(.secondary)
@@ -105,7 +109,14 @@ struct AlarmListView: View {
                     Button(L10n.tr("放假模式"), systemImage: "sun.max") { showingVacation = true }.accessibilityIdentifier("openVacation")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(L10n.tr("新建闹钟"), systemImage: "plus") { editing = SmartAlarm(); editing?.label = L10n.tr("早起通勤") }
+                    Button(L10n.tr("新建闹钟"), systemImage: "plus") {
+                        guard store.alarms.count < store.alarmLimit else {
+                            store.errorMessage = L10n.format("edition.alarmLimit", store.alarmLimit)
+                            return
+                        }
+                        editing = SmartAlarm()
+                        editing?.label = L10n.tr("早起通勤")
+                    }
                         .accessibilityIdentifier("addAlarm")
                 }
                 if store.isBusy { ToolbarItem(placement: .topBarLeading) { ProgressView() } }

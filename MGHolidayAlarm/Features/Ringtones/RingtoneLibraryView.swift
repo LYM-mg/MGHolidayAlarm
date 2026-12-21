@@ -17,9 +17,9 @@ struct RingtoneLibraryView: View {
                     Label(L10n.tr("你的音乐，你的清晨"), systemImage: "waveform.circle.fill").font(.title3.bold())
                     Text(L10n.tr("导入 MP3、FLAC、M4A 或 WAV，也可从语音备忘录存到文件后导入。只使用你有权使用的音频。"))
                         .font(.footnote).foregroundStyle(.secondary)
-                    Button(L10n.tr("从文件导入音频"), systemImage: "square.and.arrow.down") { importing = true }
+                    Button(L10n.tr("从文件导入音频"), systemImage: "square.and.arrow.down") { if canAddSound() { importing = true } }
                         .accessibilityIdentifier("importAudio")
-                    Button(L10n.tr("录制新铃声"), systemImage: "mic.fill") { store.stopPreview(); recording = true }
+                    Button(L10n.tr("录制新铃声"), systemImage: "mic.fill") { if canAddSound() { store.stopPreview(); recording = true } }
                         .accessibilityIdentifier("openRecorder")
                 }
                 Section(L10n.tr("可用铃声")) {
@@ -88,5 +88,12 @@ struct RingtoneLibraryView: View {
             Button(L10n.tr("删除"), role: .destructive) { Task { await store.deleteRingtone(sound) } }
             Button(L10n.tr("取消"), role: .cancel) {}
         }
+    }
+    private func canAddSound() -> Bool {
+        guard store.isProPreview || store.ringtones.isEmpty else {
+            store.errorMessage = L10n.tr("免费版最多添加一个自定义铃声。")
+            return false
+        }
+        return true
     }
 }

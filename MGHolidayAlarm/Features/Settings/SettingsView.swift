@@ -19,6 +19,19 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section(L10n.tr("版本体验")) {
+                    Toggle(L10n.tr("Pro 体验"), isOn: $store.isProPreview)
+                        .accessibilityIdentifier("proPreview")
+                    HStack {
+                        Text(L10n.tr(store.isProPreview ? "当前：Pro 版" : "当前：免费版"))
+                        Spacer()
+                        if store.isProPreview { VIPBadge() }
+                    }
+                    Text(L10n.tr("仅用于本机体验，不收费。切换版本不会删除数据或取消现有闹钟。"))
+                        .font(.footnote).foregroundStyle(.secondary)
+                    Text(L10n.tr("免费版支持 2 个闹钟、单地区假期和 1 个自定义铃声。Pro 支持 8 个闹钟、多地区、轮班与模板、批量放假和分日铃声。"))
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
                 Section(L10n.tr("个性化")) {
                     Picker(L10n.tr("语言"), selection: Binding(
                         get: { L10n.resolvedLanguage(language) }, set: { language = $0 })) {

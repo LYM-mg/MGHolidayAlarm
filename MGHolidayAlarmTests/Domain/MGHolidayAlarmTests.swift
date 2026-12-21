@@ -37,6 +37,23 @@ struct MGHolidayAlarmTests {
         ], calendar: calendar)
     }
 
+    @Test func freeEditionPreservesExistingProSettingsButBlocksNewOnes() {
+        var alarm = SmartAlarm()
+        #expect(FreeEditionPolicy.permits(alarm, comparedTo: nil))
+        alarm.regions = [.cn, .hk]
+        alarm.templateID = UUID()
+        alarm.makeupSoundID = UUID()
+        #expect(!FreeEditionPolicy.permits(alarm, comparedTo: nil))
+        var edit = alarm
+        edit.label = "Updated"
+        #expect(FreeEditionPolicy.permits(edit, comparedTo: alarm))
+        edit.restSoundID = UUID()
+        #expect(!FreeEditionPolicy.permits(edit, comparedTo: alarm))
+        edit.restSoundID = nil
+        edit.regions = [.cn]
+        #expect(FreeEditionPolicy.permits(edit, comparedTo: alarm))
+    }
+
     @Test func updatingSharedTemplateChangesBothAlarmsWithoutChangingTheirSettings() {
         var template = WorkTemplate()
         var first = SmartAlarm()

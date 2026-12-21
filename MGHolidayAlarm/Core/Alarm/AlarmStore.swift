@@ -86,12 +86,23 @@ final class AlarmStore {
         return L10n.format("schedule.impact", affected.count, removed, estimate)
     }
 
+    var isProPreview = UserDefaults.standard.bool(forKey: "proPreview") {
+        didSet { UserDefaults.standard.set(isProPreview, forKey: "proPreview") }
+    }
+
+    var alarmLimit: Int { isProPreview ? 8 : 2 }
+
     var vacation: VacationPlan? { state.vacation }
 
     func setVacation(_ plan: VacationPlan?) async {
         guard !isBusy, !loadFailed else { return }
         errorMessage = nil
-        await mutate { self.state.vacation = plan }
+        await mutate {
+            if !self.isProPreview, let plan, plan.alarmIDs.count > 1, plan != self.vacation {
+                throw AlarmAppError.message(L10n.tr("免费版放假计划只能选择一个闹钟。"))
+            }
+            self.state.vacation = plan
+        }
     }
 
     var templates: [WorkTemplate] { state.templates ?? [] }
@@ -109,6 +120,7 @@ final class AlarmStore {
     func saveTemplate(_ template: WorkTemplate) async {
         errorMessage = nil
         await mutate {
+            guard self.isProPreview else { throw AlarmAppError.message(L10n.tr("创建或修改作息模板需要 Pro。")) }
             var items = self.templates
             if let index = items.firstIndex(where: { $0.id == template.id }) { items[index] = template }
             else { items.append(template) }
@@ -197,11 +209,17 @@ final class AlarmStore {
     }
 
     func save(_ alarm: SmartAlarm) async {
+        guard !isBusy, !loadFailed else { return }
+        errorMessage = nil
         await mutate {
+            let existing = self.alarms.first { $0.id == alarm.id }
+            if !self.isProPreview && !FreeEditionPolicy.permits(alarm, comparedTo: existing) {
+                throw AlarmAppError.message(L10n.tr("多地区、大小周、轮班、共享模板和分日铃声需要 Pro。"))
+            }
             if let index = self.state.alarms.firstIndex(where: { $0.id == alarm.id }) {
                 self.state.alarms[index] = alarm
             } else {
-                guard self.state.alarms.count < 8 else { throw AlarmAppError.message(L10n.tr("体验版最多保存 8 个闹钟。")) }
+                guard self.state.alarms.count < self.alarmLimit else { throw AlarmAppError.message(L10n.format("edition.alarmLimit", self.alarmLimit)) }
                 self.state.alarms.append(alarm)
             }
         }
@@ -384,6 +402,10 @@ final class AlarmStore {
 
     func saveImportedAudio(url: URL, name: String, start: Double, duration: Double, total: Double) async -> Bool {
         guard !loadFailed, !isBusy else { return false }
+        guard isProPreview || ringtones.isEmpty else {
+            errorMessage = L10n.tr("免费版最多添加一个自定义铃声。")
+            return false
+        }
         isBusy = true
         defer { isBusy = false }
         let id = UUID()
