@@ -61,20 +61,15 @@ jobs:
           git merge-base --is-ancestor HEAD "origin/$DEFAULT_BRANCH"
           python3 Scripts/release_version.py check-tag "$RELEASE_TAG" >> "$GITHUB_OUTPUT"
           python3 -m unittest discover -s Scripts -p 'test_*.py' -v
-          bash -n Scripts/archive_release.sh
-      - name: Archive and export signed IPA
+          bash -n Scripts/archive_unsigned.sh
+      - name: Archive and package unsigned IPA
         env:
           RELEASE_TAG: ${{ github.ref_name }}
-          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
-          IOS_CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
-          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
-          IOS_APP_PROFILE_BASE64: ${{ secrets.IOS_APP_PROFILE_BASE64 }}
-          IOS_WIDGET_PROFILE_BASE64: ${{ secrets.IOS_WIDGET_PROFILE_BASE64 }}
-        run: bash Scripts/archive_release.sh
-      - name: Upload signed release
+        run: bash Scripts/archive_unsigned.sh
+      - name: Upload unsigned release
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: MGHolidayAlarm-${{ github.ref_name }}-${{ github.run_attempt }}
+          name: MGHolidayAlarm-${{ github.ref_name }}-unsigned-${{ github.run_attempt }}
           if-no-files-found: error
           retention-days: 30
           path: |
