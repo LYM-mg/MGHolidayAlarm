@@ -10,12 +10,12 @@ import Foundation
 enum DayOverride: String, Codable, CaseIterable {
     case work = "班", rest = "休"
 }
-struct HolidayRecord: Codable {
+nonisolated struct HolidayRecord: Codable, Hashable, Sendable {
     var date: String
     var name: String
     var isOffDay: Bool
 }
-struct HolidayDataset: Codable {
+nonisolated struct HolidayDataset: Codable, Hashable, Sendable {
     var region: HolidayRegion
     var year: Int
     var source: String
@@ -27,8 +27,8 @@ struct DayDecision {
     var hasCoverage: Bool
 }
 struct HolidayEngine {
-    static let schedulingDays = 90
-    static let schedulingBudget = 48
+    static let schedulingDays = 180
+    static let schedulingBudget = 360
     var datasets: [HolidayDataset]
     var calendar: Calendar = .autoupdatingCurrent
 

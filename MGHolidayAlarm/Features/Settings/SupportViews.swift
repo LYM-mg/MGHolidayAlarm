@@ -78,6 +78,7 @@ struct AppHelpView: View {
 struct AppTermsView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let view = WKWebView()
+        let title = L10n.tr("条款与规则")
         let terms = L10n.tr("闹钟依赖系统权限与设备设置；重要事项请使用备用提醒。假期数据仅供参考。只导入有权使用的音频。录音和铃声保存在本机；仅在你主动发送邮件时，反馈内容才会离开应用。")
         view.loadHTMLString("""
         <!doctype html><html lang="\(L10n.language)"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>:root{color-scheme:light dark}body{font: -apple-system-body; line-height:1.6; margin:24px}</style><h1>\(title)</h1><p>\(terms)</p></html>

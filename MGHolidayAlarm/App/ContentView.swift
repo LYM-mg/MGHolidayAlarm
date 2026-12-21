@@ -31,7 +31,7 @@ struct ContentView: View {
         .alert(L10n.tr("需要注意"), isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })) {
             Button(L10n.tr("知道了")) { store.errorMessage = nil }
         } message: { Text(store.errorMessage ?? "") }
-        .task { await store.refresh() }
+        .task { await store.refresh(); await store.updateHolidays() }
         .task { await store.observeSystemAlarms() }
         .onChange(of: language) { _, _ in
             WidgetCenter.shared.reloadAllTimelines()
@@ -42,7 +42,7 @@ struct ContentView: View {
             selectedTab = url.host == "calendar" ? 1 : 0
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await store.refresh() } } else { store.stopPreview() }
+            if phase == .active { Task { await store.refresh(); await store.updateHolidays() } } else { store.stopPreview() }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             Task { await store.refresh() }

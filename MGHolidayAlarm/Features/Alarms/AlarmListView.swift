@@ -60,7 +60,7 @@ struct AlarmListView: View {
                 }
                 Section {
                     Label(L10n.tr("离线规则 · 系统级提醒"), systemImage: "checkmark.shield")
-                    Text(L10n.tr("重复闹钟预排未来 90 天，全应用最多 48 次，优先保留每个闹钟的下一次响铃。请定期打开应用补充。"))
+                    Text(L10n.tr("重复闹钟预排未来 180 天，全应用最多 360 次，优先保留每个闹钟的下一次响铃。请定期打开应用补充。"))
                         .font(.footnote).foregroundStyle(.secondary)
                     if store.reachedSystemAlarmLimit {
                         Text(L10n.tr("已达到系统闹钟容量，部分日期尚未排程。"))

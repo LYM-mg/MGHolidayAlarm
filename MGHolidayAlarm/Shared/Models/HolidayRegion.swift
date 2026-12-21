@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum HolidayRegion: String, Codable, CaseIterable, Identifiable {
+nonisolated enum HolidayRegion: String, Codable, CaseIterable, Identifiable, Sendable {
     case cn = "CN"
     case hk = "HK"
     case us = "US"

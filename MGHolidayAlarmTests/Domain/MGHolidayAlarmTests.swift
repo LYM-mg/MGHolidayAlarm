@@ -63,6 +63,15 @@ struct MGHolidayAlarmTests {
         #expect(engine.decision(on: date(1, 17), alarm: alarm, overrides: [:]).isWorkday)
     }
 
+    @Test func holidayRefreshStartsNextYearInNovember() throws {
+        #expect(HolidayUpdates.years(at: date(2027, 10, 31), calendar: calendar) == [2027])
+        #expect(HolidayUpdates.years(at: date(2027, 11, 1), calendar: calendar) == [2027, 2028])
+        let bundled = try HolidayEngine.bundled().datasets
+        #expect(Set(bundled.filter { $0.year == 2025 }.map(\.region)) == Set(HolidayRegion.allCases))
+        let empty = HolidayDataset(region: .cn, year: 2025, source: "unavailable", days: [])
+        #expect(HolidayUpdates.merged(bundled, with: [empty]) == bundled)
+    }
+
     @Test func makeupSundayRingsAndHolidayThursdayDoesNot() {
         #expect(engine.decision(on: date(1, 4), alarm: SmartAlarm(), overrides: [:]).isWorkday)
         #expect(!engine.decision(on: date(1, 1), alarm: SmartAlarm(), overrides: [:]).isWorkday)

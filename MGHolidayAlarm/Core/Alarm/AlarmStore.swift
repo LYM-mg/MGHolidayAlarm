@@ -53,6 +53,8 @@ final class AlarmStore {
     private let manager = AlarmManager.shared
     private let fileURL: URL
     private var handledActionIDs: Set<UUID> = []
+    private var updatingHolidays = false
+    private var cachedHolidays: [HolidayDataset] = []
 
     var alarms: [SmartAlarm] { state.alarms }
     var overrides: [String: DayOverride] { state.overrides }
@@ -64,6 +66,11 @@ final class AlarmStore {
         fileURL = URL.applicationSupportDirectory.appending(path: "holiday-alarm.json")
         do {
             engine = try HolidayEngine.bundled()
+            if let data = try? Data(contentsOf: HolidayUpdates.cache),
+               let cached = try? JSONDecoder().decode([HolidayDataset].self, from: data) {
+                cachedHolidays = cached
+                engine.datasets = HolidayUpdates.merged(engine.datasets, with: cached)
+            }
             if FileManager.default.fileExists(atPath: fileURL.path) {
                 state = try JSONDecoder().decode(SavedState.self, from: Data(contentsOf: fileURL))
             }
@@ -151,6 +158,27 @@ final class AlarmStore {
         } catch {
             errorMessage = L10n.format("error.operation", error.localizedDescription)
         }
+    }
+
+    func updateHolidays() async {
+        guard !updatingHolidays, !loadFailed else { return }
+        updatingHolidays = true
+        defer { updatingHolidays = false }
+        let updates = await HolidayUpdates.fetch(years: HolidayUpdates.years(at: .now, calendar: L10n.displayCalendar))
+        guard !Task.isCancelled, !updates.isEmpty else { return }
+        let previous = engine.datasets
+        let merged = HolidayUpdates.merged(previous, with: updates)
+        guard Set(previous) != Set(merged) else { return }
+        do {
+            let url = HolidayUpdates.cache
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            let cache = HolidayUpdates.merged(cachedHolidays, with: updates)
+            try JSONEncoder().encode(cache).write(to: url, options: .atomic)
+            cachedHolidays = cache
+            while isBusy { try await Task.sleep(for: .milliseconds(150)) }
+            engine.datasets = merged
+            await refresh()
+        } catch { /* Keep the current offline dataset. */ }
     }
 
     func refresh(requestPermission: Bool = false) async {
@@ -310,6 +338,24 @@ final class AlarmStore {
         state.ringtones.move(fromOffsets: offsets, toOffset: destination)
         do { try persist() }
         catch { state.ringtones = previous; errorMessage = error.localizedDescription }
+    }
+
+    func deleteRingtone(_ sound: Ringtone) async {
+        guard !isBusy, !loadFailed else { return }
+        stopPreview()
+        errorMessage = nil
+        await mutate {
+            self.state.ringtones.removeAll { $0.id == sound.id }
+            for index in self.state.alarms.indices where self.state.alarms[index].soundID == sound.id {
+                self.state.alarms[index].soundID = nil
+            }
+        }
+        guard didVerifySchedule, errorMessage == nil, !ringtones.contains(where: { $0.id == sound.id }),
+              !state.scheduled.contains(where: { $0.fingerprint.contains(sound.id.uuidString) }) else { return }
+        let urls = [try? AudioProcessor.sharedSounds, AudioProcessor.systemSounds]
+        for folder in urls.compactMap({ $0 }) {
+            try? FileManager.default.removeItem(at: folder.appendingPathComponent(sound.filename))
+        }
     }
 
     func stopPreview() {

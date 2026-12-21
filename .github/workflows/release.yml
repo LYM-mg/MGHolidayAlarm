@@ -15,6 +15,8 @@ permissions:
 jobs:
   package:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    permissions:
+      contents: write
     timeout-minutes: 60
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -75,6 +77,19 @@ jobs:
           path: |
             build/release/ipa/*.ipa
             build/release/MGHolidayAlarm.xcarchive/dSYMs
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          ipa="build/release/ipa/MGHolidayAlarm-${RELEASE_TAG}-unsigned.ipa"
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$ipa" --clobber
+            gh release edit "$RELEASE_TAG" --draft=false
+          else
+            gh release create "$RELEASE_TAG" "$ipa" --verify-tag --generate-notes --title "$RELEASE_TAG"
+          fi
 
   advance-version:
     needs: package

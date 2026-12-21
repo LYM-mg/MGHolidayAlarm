@@ -396,6 +396,29 @@
         }
       }
     },
+    "Ching Ming Festival" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ching Ming Festival"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清明节"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清明節"
+          }
+        }
+      }
+    },
     "Christmas Day" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -415,6 +438,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "聖誕節"
+          }
+        }
+      }
+    },
+    "Chung Yeung Festival" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chung Yeung Festival"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重阳节"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重陽節"
           }
         }
       }
@@ -718,6 +764,29 @@
         }
       }
     },
+    "Hong Kong Special Administrative Region Establishment Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hong Kong Special Administrative Region Establishment Day"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "香港特区成立纪念日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "香港特區成立紀念日"
+          }
+        }
+      }
+    },
     "Independence Day" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -810,6 +879,29 @@
         }
       }
     },
+    "Lunar New Year’s Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lunar New Year’s Day"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "农历年初一"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "農曆年初一"
+          }
+        }
+      }
+    },
     "Martin Luther King, Jr. Day" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -852,6 +944,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "陣亡將士紀念日"
+          }
+        }
+      }
+    },
+    "National Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "National Day"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "国庆日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "國慶日"
           }
         }
       }
@@ -1036,6 +1151,305 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "感恩節"
+          }
+        }
+      }
+    },
+    "The Birthday of the Buddha" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Birthday of the Buddha"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "佛诞"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "佛誕"
+          }
+        }
+      }
+    },
+    "The day following Ching Ming Festival" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The day following Ching Ming Festival"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清明节补假"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清明節補假"
+          }
+        }
+      }
+    },
+    "The day following Chung Yeung Festival" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The day following Chung Yeung Festival"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重阳节补假"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重陽節補假"
+          }
+        }
+      }
+    },
+    "The day following Easter Monday" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The day following Easter Monday"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复活节补假"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復活節補假"
+          }
+        }
+      }
+    },
+    "The day following Good Friday" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The day following Good Friday"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "耶稣受难节翌日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "耶穌受難節翌日"
+          }
+        }
+      }
+    },
+    "The day following the Birthday of the Buddha" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The day following the Birthday of the Buddha"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "佛诞补假"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "佛誕補假"
+          }
+        }
+      }
+    },
+    "The day following the Chinese Mid-Autumn Festival" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The day following the Chinese Mid-Autumn Festival"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中秋节翌日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中秋節翌日"
+          }
+        }
+      }
+    },
+    "The first day of January" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first day of January"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元旦"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元旦"
+          }
+        }
+      }
+    },
+    "The first weekday after Christmas Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first weekday after Christmas Day"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圣诞节翌日补假"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聖誕節翌日補假"
+          }
+        }
+      }
+    },
+    "The fourth day of Lunar New Year" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The fourth day of Lunar New Year"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "农历年初四"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "農曆年初四"
+          }
+        }
+      }
+    },
+    "The second day of Lunar New Year" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The second day of Lunar New Year"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "农历年初二"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "農曆年初二"
+          }
+        }
+      }
+    },
+    "The third day of Lunar New Year" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The third day of Lunar New Year"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "农历年初三"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "農曆年初三"
+          }
+        }
+      }
+    },
+    "Tuen Ng Festival" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuen Ng Festival"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端午节"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "端午節"
           }
         }
       }
@@ -2117,6 +2531,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刪除"
+          }
+        }
+      }
+    },
+    "删除铃声？使用它的闹钟将改用系统默认。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this sound? Alarms using it will switch to the system default."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除铃声？使用它的闹钟将改用系统默认。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除鈴聲？使用它的鬧鐘將改用系統預設。"
           }
         }
       }
@@ -6261,25 +6698,25 @@
         }
       }
     },
-    "重复闹钟预排未来 90 天，全应用最多 48 次，优先保留每个闹钟的下一次响铃。请定期打开应用补充。" : {
+    "重复闹钟预排未来 180 天，全应用最多 360 次，优先保留每个闹钟的下一次响铃。请定期打开应用补充。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repeating alarms are planned up to 90 days ahead, with up to 48 occurrences across the app. Each alarm's next occurrence takes priority. Open the app regularly to refill the schedule."
+            "value" : "Repeating alarms are planned up to 180 days ahead, with up to 360 occurrences across the app. Each alarm's next occurrence takes priority. Open the app regularly to refill the schedule."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重复闹钟预排未来 90 天，全应用最多 48 次，优先保留每个闹钟的下一次响铃。请定期打开应用补充。"
+            "value" : "重复闹钟预排未来 180 天，全应用最多 360 次，优先保留每个闹钟的下一次响铃。请定期打开应用补充。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "重複鬧鐘預排未來 90 天，全應用最多 48 次，優先保留每個鬧鐘的下一次響鈴。請定期開啟應用補充。"
+            "value" : "重複鬧鐘預排未來 180 天，全應用最多 360 次，優先保留每個鬧鐘的下一次響鈴。請定期開啟應用補充。"
           }
         }
       }

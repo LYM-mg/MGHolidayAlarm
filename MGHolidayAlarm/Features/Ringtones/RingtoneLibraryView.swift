@@ -7,6 +7,7 @@ struct RingtoneLibraryView: View {
     @State private var recording = false
     @State private var recordedURL: URL?
     @State private var selection: AudioImportSelection?
+    @State private var deleting: Ringtone?
     @State private var editMode: EditMode = .inactive
 
     var body: some View {
@@ -30,21 +31,35 @@ struct RingtoneLibraryView: View {
                                 Text(L10n.format("audio.caf", sound.duration)).font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Button(L10n.tr("试听"), systemImage: "play.circle") { store.preview(sound) }.labelStyle(.iconOnly)
+                            if !editMode.isEditing {
+                                Button(L10n.tr("试听"), systemImage: "play.circle") { store.preview(sound) }
+                                    .labelStyle(.iconOnly).buttonStyle(.borderless)
+                            }
+                        }
+                        .swipeActions(allowsFullSwipe: false) {
+                            if !editMode.isEditing {
+                            Button(role: .destructive) { deleting = sound } label: {
+                                Label(L10n.tr("删除"), systemImage: "trash")
+                            }
+                            }
                         }
                     }.onMove { store.moveRingtones(from: $0, to: $1) }
                 }
-            }.navigationTitle(L10n.tr("铃声库"))
+            }
                 .environment(\.editMode, $editMode)
+                .navigationTitle(L10n.tr("铃声库"))
                 .toolbar {
-                    if store.ringtones.count > 1 {
-                        Button(L10n.tr(editMode.isEditing ? "确定" : "排序")) {
-                            withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        if store.ringtones.count > 1 || editMode.isEditing {
+                            Button(L10n.tr(editMode.isEditing ? "确定" : "排序")) {
+                                if !editMode.isEditing { store.stopPreview() }
+                                withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                            }.accessibilityIdentifier("sortRingtones")
                         }
                     }
                 }
                 .safeAreaInset(edge: .bottom) {
-                    if let name = store.previewName {
+                    if !editMode.isEditing, let name = store.previewName {
                         HStack(spacing: 16) {
                             Label(name, systemImage: "waveform").lineLimit(1)
                             Spacer(minLength: 0)
@@ -67,6 +82,11 @@ struct RingtoneLibraryView: View {
                     if let recordedURL { selection = AudioImportSelection(url: recordedURL, removesSource: true); self.recordedURL = nil }
                 }) { RecorderView { recordedURL = $0 } }
                 .onDisappear { store.stopPreview() }
+        }
+        .alert(L10n.tr("删除铃声？使用它的闹钟将改用系统默认。"), isPresented: Binding(
+            get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { sound in
+            Button(L10n.tr("删除"), role: .destructive) { Task { await store.deleteRingtone(sound) } }
+            Button(L10n.tr("取消"), role: .cancel) {}
         }
     }
 }

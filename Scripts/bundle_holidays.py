@@ -48,5 +48,11 @@ for year, rows in hk.items():
                          days=[dict(date=f"{year}-{day}", name=name, isOffDay=True) for day, name in rows]))
 output = Path(__file__).resolve().parents[1] / "MGHolidayAlarm" / "Shared" / "BundledData" / "holidays.json"
 output.parent.mkdir(parents=True, exist_ok=True)
+existing = json.loads(output.read_text()) if output.exists() else []
+by_region_year = {(row["region"], row["year"]): row for row in existing}
+for row in datasets:
+    if row["days"]:
+        by_region_year[row["region"], row["year"]] = row
+datasets = sorted(by_region_year.values(), key=lambda row: (row["year"], row["region"]))
 output.write_text(json.dumps(datasets, ensure_ascii=False, indent=2) + "\n")
 print(f"Wrote {len(datasets)} region/year datasets to {output}")

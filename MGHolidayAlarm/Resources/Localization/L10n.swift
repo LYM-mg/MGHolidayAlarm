@@ -26,7 +26,8 @@ nonisolated enum L10n {
         if let path = Bundle.main.path(forResource: language ?? self.language, ofType: "lproj"), let localized = Bundle(path: path) {
             bundle = localized
         } else { bundle = .main }
-        return bundle.localizedString(forKey: key, value: key, table: "Localizable")
+        let lookupKey = key == "Lunar New Year's Day" ? "Lunar New Year’s Day" : key
+        return bundle.localizedString(forKey: lookupKey, value: key, table: "Localizable")
     }
 
     static func format(_ key: String, _ arguments: CVarArg...) -> String {

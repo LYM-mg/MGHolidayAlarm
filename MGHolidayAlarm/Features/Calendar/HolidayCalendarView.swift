@@ -167,7 +167,9 @@ struct HolidayCalendarView: View {
                     Text("\(calendar.component(.day, from: day))").font(.system(.body, design: .rounded, weight: .semibold))
                     if manual { Image(systemName: "pencil.circle.fill").font(.system(size: 8)) }
                 }
-                Text(subtitle).font(.system(size: 9)).lineLimit(1)
+                Text(subtitle).font(.system(size: 9)).multilineTextAlignment(.center)
+                    .lineLimit(holiday != nil || term != nil ? 3 : 1)
+                    .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(isSelected ? Color.white.opacity(0.85) : subtitleColor)
                 Circle().fill(registered ? Color.orange : .clear).frame(width: 4, height: 4)
             }

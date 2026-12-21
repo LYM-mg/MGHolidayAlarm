@@ -55,9 +55,9 @@ struct SettingsView: View {
                     if let error = store.widgetSyncError { Label(error, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.red) }
                 }
                 Section(L10n.tr("帮助与关于")) {
-                    NavigationLink(L10n.tr("帮助")) { AppHelpView() }
-                    NavigationLink(L10n.tr("反馈")) { FeedbackView(rating: false) }
-                    NavigationLink(L10n.tr("关于假日闹钟")) { AppAboutView() }
+                    NavigationLink(L10n.tr("帮助")) { AppHelpView().toolbarVisibility(.hidden, for: .tabBar) }
+                    NavigationLink(L10n.tr("反馈")) { FeedbackView(rating: false).toolbarVisibility(.hidden, for: .tabBar) }
+                    NavigationLink(L10n.tr("关于假日闹钟")) { AppAboutView().toolbarVisibility(.hidden, for: .tabBar) }
                 }
                 Section(L10n.tr("离线数据与来源")) {
                     ForEach(HolidayRegion.allCases) { region in

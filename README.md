@@ -9,7 +9,7 @@ A local-first SwiftUI alarm app powered by AlarmKit. It does not keep the app al
 - Editable alarms with weekly schedules, multiple holiday regions and manual work/off overrides. Priority: manual override → regional holiday/make-up workday → weekly schedule. Any selected region’s holiday takes precedence.
 - Configurable **1–60 minute snooze, default 9**. Existing saved alarms migrate to 9 minutes. Changes apply to subsequent alarms without interrupting an active snooze.
 - Work/Off month calendar with horizontal swipe navigation, today highlight, manual markers and last-confirmed system-alarm dots. Preview a regional template or an actual alarm’s rules.
-- Offline 2026–2027 data: mainland China including make-up workdays, Hong Kong general holidays, US nationwide public holidays, Germany and Bavaria examples. Sources are linked in Settings.
+- Offline 2025–2027 data: mainland China including make-up workdays, Hong Kong general holidays, US nationwide public holidays, Germany and Bavaria examples. Sources are linked in Settings.
 - Small, medium and large Home Screen widgets: next confirmed alarm and days until the next holiday. Lock Screen/Dynamic Island UI during system-managed snooze countdowns.
 - MP3/FLAC/M4A/WAV import where supported by the system decoder; Voice Memos can be saved to Files and imported. In-app microphone recording up to 5 minutes.
 - Visual waveform trimming with draggable handles, start/duration controls and selection preview, up to 30 seconds. AVAssetExportSession trims audio; the app converts it to PCM CAF. No FFmpeg dependency.
@@ -49,7 +49,9 @@ Run the app scheme’s tests in Xcode. Tests check translation-key/format parity
 
 Settings supports Simplified Chinese (default), Traditional Chinese and English, plus System (default), Light and Dark appearance. Choices persist between launches. Appearance applies to the app; widgets use their own system-managed appearance.
 
-Pushed `v*` tags trigger `.github/workflows/release.yml`: release script checks (no iOS unit or UI tests) → unsigned IPA → artifact upload → next-version commit. Tags must match `Config/Version.xcconfig` and point to a commit on the default branch. Successful releases advance the patch and build, e.g. `1.2.3 (42) → 1.2.4 (43)`; the IPA keeps the tagged version. Failed packaging does not increment; retries cannot increment twice. No TestFlight upload or review submission occurs.
+Pushed `v*` tags trigger `.github/workflows/release.yml`: release script checks (no iOS unit or UI tests) → unsigned IPA → artifact upload and GitHub Release → next-version commit. Tags must match `Config/Version.xcconfig` and point to a commit on the default branch. Successful releases advance the patch and build, e.g. `1.2.3 (42) → 1.2.4 (43)`; the IPA keeps the tagged version. Failed packaging does not increment; retries cannot increment twice. No TestFlight upload or review submission occurs.
+
+On each app open, the app checks for holiday updates for the current year and starts checking the next year in November. Offline data remains available when a source is unavailable.
 
 No Apple Developer account, certificate, provisioning profile or signing secret is required for packaging. The unsigned IPA cannot be installed directly on a standard iPhone or submitted to TestFlight/App Store. The Actions bot still needs write access to the default branch. See [release setup](Docs/Releasing.md).
 
@@ -57,11 +59,11 @@ CI explicitly loads `Config/Version.xcconfig`, the release version source. Direc
 
 ## Important limits
 
-1. Holiday rules expand into one-shot system alarms, **not an unlimited repeating holiday schedule**. The app scans 90 days for repeating alarms and budgets up to 48 occurrences, prioritizing each enabled alarm’s next occurrence. Up to 8 alarms can be saved. Open the app before each queue runs out. Background execution and replenishment after force quit are not guaranteed.
+1. Holiday rules expand into one-shot system alarms, **not an unlimited repeating holiday schedule**. The app scans 180 days for repeating alarms and budgets up to 360 occurrences, prioritizing each enabled alarm’s next occurrence. Up to 8 alarms can be saved. Open the app before each queue runs out. Background execution and replenishment after force quit are not guaranteed.
 2. Widgets show last-confirmed information; the system controls refresh timing. They cannot replenish alarms. Time-zone changes, missing years, stale snapshots and exhausted queues require opening the app. Live Activities appear during snooze, not continuously for days before an alarm.
 3. Missing holiday years are not guessed. Hong Kong general holidays differ from statutory holidays; US state-specific differences and all of Europe are not covered. Follow official announcements and employer rules.
 4. Fixed dates do not automatically reinterpret travel time zones. Open the app after date/time-zone/DST changes. Partial scheduling failures must be checked and resynced; an enabled toggle is not proof of successful scheduling.
-5. No purchases, automatic annual updates, background refresh, volume fade-in or bundled licensed music. The 30-second clip limit is an app policy, not a universal AlarmKit limit.
+5. No purchases, background refresh, volume fade-in or bundled licensed music. The 30-second clip limit is an app policy, not a universal AlarmKit limit.
 6. Simulator tests do not guarantee ringing reliability or App Store approval. Test actual ringing, custom sounds, lock screen, silent/focus modes, force quit, restart/first unlock, snooze/stop, microphone denial/interruption and App Group signing on a real device.
 
 Data sources: [holiday-cn](https://github.com/NateScarlet/holiday-cn), [GovHK](https://www.gov.hk/en/about/abouthk/holiday/), [Nager.Date](https://date.nager.at/).

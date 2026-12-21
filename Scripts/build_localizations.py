@@ -4,6 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = """
+删除铃声？使用它的闹钟将改用系统默认。|刪除鈴聲？使用它的鬧鐘將改用系統預設。|Delete this sound? Alarms using it will switch to the system default.
 已达到系统闹钟容量，部分日期尚未排程。|已達到系統鬧鐘容量，部分日期尚未排程。|The system alarm limit was reached. Some dates are not scheduled yet.
 未选择重复日|未選擇重複日|No repeat days selected
 节气来源：香港天文台（2020–2030）|節氣來源：香港天文台（2020–2030）|Solar terms: Hong Kong Observatory (2020–2030)
@@ -67,7 +68,7 @@ AlarmKit 假期闹钟、自定义贪睡与离线地区日历。|AlarmKit 假期�
 同步完成|同步完成|Sync complete
 确定|確定|Done
 暂无可排程日期，请检查响铃时间、作息和假期数据。|暫無可排程日期，請檢查響鈴時間、作息和假期資料。|No upcoming alarms. Check the alarm date, work schedule, and holiday data.
-重复闹钟预排未来 90 天，全应用最多 48 次，优先保留每个闹钟的下一次响铃。请定期打开应用补充。|重複鬧鐘預排未來 90 天，全應用最多 48 次，優先保留每個鬧鐘的下一次響鈴。請定期開啟應用補充。|Repeating alarms are planned up to 90 days ahead, with up to 48 occurrences across the app. Each alarm's next occurrence takes priority. Open the app regularly to refill the schedule.
+重复闹钟预排未来 180 天，全应用最多 360 次，优先保留每个闹钟的下一次响铃。请定期打开应用补充。|重複鬧鐘預排未來 180 天，全應用最多 360 次，優先保留每個鬧鐘的下一次響鈴。請定期開啟應用補充。|Repeating alarms are planned up to 180 days ahead, with up to 360 occurrences across the app. Each alarm's next occurrence takes priority. Open the app regularly to refill the schedule.
 个性化|個人化|Personalization
 语言|語言|Language
 外观主题|外觀主題|Appearance
@@ -292,6 +293,25 @@ HOLIDAYS = """
 """
 
 EN_HOLIDAYS = """
+The first day of January|元旦|元旦
+Lunar New Year’s Day|农历年初一|農曆年初一
+The second day of Lunar New Year|农历年初二|農曆年初二
+The third day of Lunar New Year|农历年初三|農曆年初三
+The fourth day of Lunar New Year|农历年初四|農曆年初四
+Ching Ming Festival|清明节|清明節
+The day following Good Friday|耶稣受难节翌日|耶穌受難節翌日
+The day following Ching Ming Festival|清明节补假|清明節補假
+The day following Easter Monday|复活节补假|復活節補假
+Labour Day|劳动节|勞動節
+The Birthday of the Buddha|佛诞|佛誕
+The day following the Birthday of the Buddha|佛诞补假|佛誕補假
+Tuen Ng Festival|端午节|端午節
+Hong Kong Special Administrative Region Establishment Day|香港特区成立纪念日|香港特區成立紀念日
+National Day|国庆日|國慶日
+The day following the Chinese Mid-Autumn Festival|中秋节翌日|中秋節翌日
+Chung Yeung Festival|重阳节|重陽節
+The day following Chung Yeung Festival|重阳节补假|重陽節補假
+The first weekday after Christmas Day|圣诞节翌日补假|聖誕節翌日補假
 New Year's Day|元旦|元旦
 Martin Luther King, Jr. Day|马丁·路德·金纪念日|馬丁·路德·金紀念日
 Presidents Day|总统日|總統日
