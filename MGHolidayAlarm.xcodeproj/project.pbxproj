@@ -1,0 +1,770 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 110;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		626290EF34A0E50BD7DBDBBE /* AlarmWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 85802B6F30D53EAA00533077 /* AlarmWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		ADC666F1C8EDC2087404688F /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8CF1EC77854E380AC1321FE7 /* WidgetKit.framework */; };
+		DC52D64EF75D1180DFBE4528 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A88518E9BE97D3C7760A31C0 /* SwiftUI.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		5559BA08D69FD7E6C223912B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0C32B76D6F390E4207E00A68 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 858E113230D5248B0025FA56;
+			remoteInfo = MGHolidayAlarm;
+		};
+		72F1E18D1C02DDB47BF9F71F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0C32B76D6F390E4207E00A68 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 85802B6E30D53EAA00533077;
+			remoteInfo = AlarmWidgetExtension;
+		};
+		B639557D888918F2CB92939D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0C32B76D6F390E4207E00A68 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 858E113230D5248B0025FA56;
+			remoteInfo = MGHolidayAlarm;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C4E67FD4D1CFF2D16462300A /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "";
+			dstSubfolder = PlugIns;
+			files = (
+				626290EF34A0E50BD7DBDBBE /* AlarmWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		85802B6F30D53EAA00533077 /* AlarmWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AlarmWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		858E113330D5248B0025FA56 /* MGHolidayAlarm.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MGHolidayAlarm.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		858E114030D5248C0025FA56 /* MGHolidayAlarmTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MGHolidayAlarmTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		858E114A30D5248C0025FA56 /* MGHolidayAlarmUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MGHolidayAlarmUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8CF1EC77854E380AC1321FE7 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = /System/Library/Frameworks/WidgetKit.framework; sourceTree = "<absolute>"; };
+		981AD7B2B9E97441CB95D9D9 /* AlarmWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = AlarmWidgetExtension.entitlements; sourceTree = "<group>"; };
+		A88518E9BE97D3C7760A31C0 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = /System/Library/Frameworks/SwiftUI.framework; sourceTree = "<absolute>"; };
+		BD3BF4911573E3B83F7B5668 /* MGHolidayAlarm.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MGHolidayAlarm.entitlements; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		66C2C56A79515304713EA691 /* Exceptions for "MGHolidayAlarm" folder in "MGHolidayAlarm" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Resources/Info.plist,
+			);
+			target = 858E113230D5248B0025FA56 /* MGHolidayAlarm */;
+		};
+		7DB70D05034DEDF1D476FE00 /* Exceptions for "AlarmWidget" folder in "AlarmWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 85802B6E30D53EAA00533077 /* AlarmWidgetExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		27E4F98E9DE34606FE32E68D /* AlarmWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				7DB70D05034DEDF1D476FE00 /* Exceptions for "AlarmWidget" folder in "AlarmWidgetExtension" target */,
+			);
+			path = AlarmWidget;
+			sourceTree = "<group>";
+		};
+		2A2507540BE9DBC2A4D683F4 /* MGHolidayAlarmTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MGHolidayAlarmTests;
+			sourceTree = "<group>";
+		};
+		36524416385FF8C108B4443A /* MGHolidayAlarmUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MGHolidayAlarmUITests;
+			sourceTree = "<group>";
+		};
+		C672BB3ED3AB535A7C8793C0 /* MGHolidayAlarm */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				66C2C56A79515304713EA691 /* Exceptions for "MGHolidayAlarm" folder in "MGHolidayAlarm" target */,
+			);
+			path = MGHolidayAlarm;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1FDC10C4C180AEB687639D9D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		59F71669E6E0D18557AEE89D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				DC52D64EF75D1180DFBE4528 /* SwiftUI.framework in Frameworks */,
+				ADC666F1C8EDC2087404688F /* WidgetKit.framework in Frameworks */,
+			);
+		};
+		E566A46265F50AD5270B587B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		FC0F3F808849D6AB97858022 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		21F3D54EC8876BD6D118AC4C = {
+			isa = PBXGroup;
+			children = (
+				981AD7B2B9E97441CB95D9D9 /* AlarmWidgetExtension.entitlements */,
+				BD3BF4911573E3B83F7B5668 /* MGHolidayAlarm.entitlements */,
+				C672BB3ED3AB535A7C8793C0 /* MGHolidayAlarm */,
+				2A2507540BE9DBC2A4D683F4 /* MGHolidayAlarmTests */,
+				36524416385FF8C108B4443A /* MGHolidayAlarmUITests */,
+				27E4F98E9DE34606FE32E68D /* AlarmWidget */,
+				875EA680AE9B7F2C586A5356 /* Frameworks */,
+				292AC1C928513067BCFFFFCC /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		292AC1C928513067BCFFFFCC /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				858E113330D5248B0025FA56 /* MGHolidayAlarm.app */,
+				858E114030D5248C0025FA56 /* MGHolidayAlarmTests.xctest */,
+				858E114A30D5248C0025FA56 /* MGHolidayAlarmUITests.xctest */,
+				85802B6F30D53EAA00533077 /* AlarmWidgetExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		875EA680AE9B7F2C586A5356 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				8CF1EC77854E380AC1321FE7 /* WidgetKit.framework */,
+				A88518E9BE97D3C7760A31C0 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		85802B6E30D53EAA00533077 /* AlarmWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 257FEE3E80D111F11C2D6EC7 /* Build configuration list for PBXNativeTarget "AlarmWidgetExtension" */;
+			buildPhases = (
+				CCC09701BFBF83AD36C6117E /* Sources */,
+				59F71669E6E0D18557AEE89D /* Frameworks */,
+				0CFFC88C7037AD4D754A8543 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				27E4F98E9DE34606FE32E68D /* AlarmWidget */,
+			);
+			name = AlarmWidgetExtension;
+			productName = AlarmWidgetExtension;
+			productReference = 85802B6F30D53EAA00533077 /* AlarmWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		858E113230D5248B0025FA56 /* MGHolidayAlarm */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 670C9CC881181D2B5D9039F0 /* Build configuration list for PBXNativeTarget "MGHolidayAlarm" */;
+			buildPhases = (
+				C9FEFDD65833AD7B2F08D3CC /* Sources */,
+				FC0F3F808849D6AB97858022 /* Frameworks */,
+				D314F23D4C71BC14687D3111 /* Resources */,
+				C4E67FD4D1CFF2D16462300A /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				07C8AA96ECB3870178E76BAA /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				C672BB3ED3AB535A7C8793C0 /* MGHolidayAlarm */,
+			);
+			name = MGHolidayAlarm;
+			productName = MGHolidayAlarm;
+			productReference = 858E113330D5248B0025FA56 /* MGHolidayAlarm.app */;
+			productType = "com.apple.product-type.application";
+		};
+		858E113F30D5248C0025FA56 /* MGHolidayAlarmTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 98F9E686AA8CBE1483556238 /* Build configuration list for PBXNativeTarget "MGHolidayAlarmTests" */;
+			buildPhases = (
+				76856F72B46D4C2AD937C4FC /* Sources */,
+				1FDC10C4C180AEB687639D9D /* Frameworks */,
+				33B384FAAA79519DB2B1473F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DE66C1558E49B97AD2DF43A7 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				2A2507540BE9DBC2A4D683F4 /* MGHolidayAlarmTests */,
+			);
+			name = MGHolidayAlarmTests;
+			productName = MGHolidayAlarmTests;
+			productReference = 858E114030D5248C0025FA56 /* MGHolidayAlarmTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		858E114930D5248C0025FA56 /* MGHolidayAlarmUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70AEA10F27B25EB63FE9B996 /* Build configuration list for PBXNativeTarget "MGHolidayAlarmUITests" */;
+			buildPhases = (
+				E0A9146877522A2D3E0E8F1A /* Sources */,
+				E566A46265F50AD5270B587B /* Frameworks */,
+				30AF795E1239970B80094C78 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3E41E4593221D9CCE4CDD616 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				36524416385FF8C108B4443A /* MGHolidayAlarmUITests */,
+			);
+			name = MGHolidayAlarmUITests;
+			productName = MGHolidayAlarmUITests;
+			productReference = 858E114A30D5248C0025FA56 /* MGHolidayAlarmUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0C32B76D6F390E4207E00A68 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2720;
+				LastUpgradeCheck = 2730;
+				TargetAttributes = {
+					858E113F30D5248C0025FA56 = {
+						TestTargetID = 858E113230D5248B0025FA56;
+					};
+					858E114930D5248C0025FA56 = {
+						TestTargetID = 858E113230D5248B0025FA56;
+					};
+				};
+			};
+			buildConfigurationList = 5BE6BB364E6BD9688E32E6A5 /* Build configuration list for PBXProject "MGHolidayAlarm" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				"zh-Hans",
+				"zh-Hant",
+			);
+			mainGroup = 21F3D54EC8876BD6D118AC4C;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 100;
+			productRefGroup = 292AC1C928513067BCFFFFCC /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				858E113230D5248B0025FA56 /* MGHolidayAlarm */,
+				858E113F30D5248C0025FA56 /* MGHolidayAlarmTests */,
+				858E114930D5248C0025FA56 /* MGHolidayAlarmUITests */,
+				85802B6E30D53EAA00533077 /* AlarmWidgetExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0CFFC88C7037AD4D754A8543 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		30AF795E1239970B80094C78 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		33B384FAAA79519DB2B1473F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		D314F23D4C71BC14687D3111 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		76856F72B46D4C2AD937C4FC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		C9FEFDD65833AD7B2F08D3CC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		CCC09701BFBF83AD36C6117E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		E0A9146877522A2D3E0E8F1A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		07C8AA96ECB3870178E76BAA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 85802B6E30D53EAA00533077 /* AlarmWidgetExtension */;
+			targetProxy = 72F1E18D1C02DDB47BF9F71F /* PBXContainerItemProxy */;
+		};
+		3E41E4593221D9CCE4CDD616 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 858E113230D5248B0025FA56 /* MGHolidayAlarm */;
+			targetProxy = 5559BA08D69FD7E6C223912B /* PBXContainerItemProxy */;
+		};
+		DE66C1558E49B97AD2DF43A7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 858E113230D5248B0025FA56 /* MGHolidayAlarm */;
+			targetProxy = B639557D888918F2CB92939D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		02B3856F3214D7B27E4EA57A /* Debug configuration for PBXProject "MGHolidayAlarm" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.3;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		0CC41744EA948451EC3774BF /* Debug configuration for PBXNativeTarget "AlarmWidgetExtension" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = AlarmWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = H54L47S422;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AlarmWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = AlarmWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chiefsecurities.mgholidayalarm.AlarmWidgetExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 27.2;
+			};
+			name = Debug;
+		};
+		0F8FEFDD69D90E849E010C29 /* Debug configuration for PBXNativeTarget "MGHolidayAlarmUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chiefsecurities.mgholidayalarm.MGHolidayAlarmUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MGHolidayAlarm;
+			};
+			name = Debug;
+		};
+		1096F3AAA21BD1AF882AF872 /* Release configuration for PBXNativeTarget "MGHolidayAlarm" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = MGHolidayAlarm.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = H54L47S422;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MGHolidayAlarm/Resources/Info.plist;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "录制您自己的声音，并裁剪为闹钟铃声。";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chiefsecurities.mgholidayalarm;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		421C7BD0AA1BD7A780355B90 /* Debug configuration for PBXNativeTarget "MGHolidayAlarmTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chiefsecurities.mgholidayalarm.MGHolidayAlarmTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MGHolidayAlarm.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MGHolidayAlarm";
+			};
+			name = Debug;
+		};
+		53C4C70C4207BC0A999DAA9D /* Debug configuration for PBXNativeTarget "MGHolidayAlarm" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = MGHolidayAlarm.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = H54L47S422;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MGHolidayAlarm/Resources/Info.plist;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "录制您自己的声音，并裁剪为闹钟铃声。";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chiefsecurities.mgholidayalarm;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6A480A794A40C0B3DAD4914F /* Release configuration for PBXNativeTarget "MGHolidayAlarmTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chiefsecurities.mgholidayalarm.MGHolidayAlarmTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MGHolidayAlarm.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MGHolidayAlarm";
+			};
+			name = Release;
+		};
+		805A38FD77E6DDDD21EE4783 /* Release configuration for PBXNativeTarget "AlarmWidgetExtension" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = AlarmWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = H54L47S422;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AlarmWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = AlarmWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chiefsecurities.mgholidayalarm.AlarmWidgetExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2,7";
+				XROS_DEPLOYMENT_TARGET = 27.2;
+			};
+			name = Release;
+		};
+		BB440111AE9DFBCFCC3D4F66 /* Release configuration for PBXNativeTarget "MGHolidayAlarmUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chiefsecurities.mgholidayalarm.MGHolidayAlarmUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MGHolidayAlarm;
+			};
+			name = Release;
+		};
+		DB389E65CA396E32FA31E732 /* Release configuration for PBXProject "MGHolidayAlarm" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.3;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		257FEE3E80D111F11C2D6EC7 /* Build configuration list for PBXNativeTarget "AlarmWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0CC41744EA948451EC3774BF /* Debug configuration for PBXNativeTarget "AlarmWidgetExtension" */,
+				805A38FD77E6DDDD21EE4783 /* Release configuration for PBXNativeTarget "AlarmWidgetExtension" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		5BE6BB364E6BD9688E32E6A5 /* Build configuration list for PBXProject "MGHolidayAlarm" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				02B3856F3214D7B27E4EA57A /* Debug configuration for PBXProject "MGHolidayAlarm" */,
+				DB389E65CA396E32FA31E732 /* Release configuration for PBXProject "MGHolidayAlarm" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		670C9CC881181D2B5D9039F0 /* Build configuration list for PBXNativeTarget "MGHolidayAlarm" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				53C4C70C4207BC0A999DAA9D /* Debug configuration for PBXNativeTarget "MGHolidayAlarm" */,
+				1096F3AAA21BD1AF882AF872 /* Release configuration for PBXNativeTarget "MGHolidayAlarm" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		70AEA10F27B25EB63FE9B996 /* Build configuration list for PBXNativeTarget "MGHolidayAlarmUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0F8FEFDD69D90E849E010C29 /* Debug configuration for PBXNativeTarget "MGHolidayAlarmUITests" */,
+				BB440111AE9DFBCFCC3D4F66 /* Release configuration for PBXNativeTarget "MGHolidayAlarmUITests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		98F9E686AA8CBE1483556238 /* Build configuration list for PBXNativeTarget "MGHolidayAlarmTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				421C7BD0AA1BD7A780355B90 /* Debug configuration for PBXNativeTarget "MGHolidayAlarmTests" */,
+				6A480A794A40C0B3DAD4914F /* Release configuration for PBXNativeTarget "MGHolidayAlarmTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 0C32B76D6F390E4207E00A68 /* Project object */;
+	validationLevel = 1;
+}

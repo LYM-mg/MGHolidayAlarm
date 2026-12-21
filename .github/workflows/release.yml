@@ -28,6 +28,10 @@ jobs:
         env:
           XCODE_PATH: ${{ vars.XCODE_PATH }}
         run: |
+          if [[ ! -f MGHolidayAlarm.xcodeproj/project.pbxproj ]]; then
+            echo '::error::project.pbxproj is missing from this tag. Tag a commit that includes the converted Xcode project.'
+            exit 1
+          fi
           candidates=()
           if [[ -n "$XCODE_PATH" ]]; then
             candidates+=("$XCODE_PATH/Contents/Developer")
@@ -46,7 +50,7 @@ jobs:
               exit 0
             fi
           done
-          echo '::error::No configured Xcode can open MGHolidayAlarm.xcodeproj (project.xcproj format). Use a compatible Xcode via XCODE_PATH and, if necessary, a different MACOS_RUNNER.'
+          echo '::error::No configured Xcode can open MGHolidayAlarm.xcodeproj. Check XCODE_PATH and the runner Xcode installation.'
           exit 1
       - name: Validate tag and default-branch ancestry
         id: version
