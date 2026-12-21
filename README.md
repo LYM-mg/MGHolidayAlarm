@@ -49,7 +49,7 @@ Run the app scheme’s tests in Xcode. Tests check translation-key/format parity
 
 Settings supports Simplified Chinese (default), Traditional Chinese and English, plus System (default), Light and Dark appearance. Choices persist between launches. Appearance applies to the app; widgets use their own system-managed appearance.
 
-Pushed `v*` tags trigger `.github/workflows/release.yml`: tests → signed IPA → artifact upload → next-version commit. Tags must match `Config/Version.xcconfig` and point to a commit on the default branch. Successful releases advance the patch and build, e.g. `1.2.3 (42) → 1.2.4 (43)`; the IPA keeps the tagged version. Failed packaging does not increment; retries cannot increment twice. No TestFlight upload or review submission occurs.
+Pushed `v*` tags trigger `.github/workflows/release.yml`: release script checks (no iOS unit or UI tests) → signed IPA → artifact upload → next-version commit. Tags must match `Config/Version.xcconfig` and point to a commit on the default branch. Successful releases advance the patch and build, e.g. `1.2.3 (42) → 1.2.4 (43)`; the IPA keeps the tagged version. Failed packaging does not increment; retries cannot increment twice. No TestFlight upload or review submission occurs.
 
 Before use, configure repository secrets `IOS_TEAM_ID`, `IOS_CERTIFICATE_BASE64` (distribution P12), `IOS_CERTIFICATE_PASSWORD`, `IOS_APP_PROFILE_BASE64` and `IOS_WIDGET_PROFILE_BASE64` (two App Store Connect profiles with the shared App Group). Base64 values must not contain line breaks. Allow the Actions bot to write to the default branch under branch rules. See [release setup](Docs/Releasing.md) for runner compatibility and recovery.
 

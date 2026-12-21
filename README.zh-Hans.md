@@ -49,7 +49,7 @@ CAF 成品保存在 App Group 的 `Sounds` 目录，同时维护应用 `Library/
 
 设置支持简体中文（默认）、繁体中文和英文；外观支持跟随系统（默认）、浅色、深色，选择会持久保存。外观设置作用于主应用，组件采用其自身的系统管理外观。
 
-推送 `v*` 标签会触发 `.github/workflows/release.yml`：测试 → 签名 IPA → 上传产物 → 提交下一版本。标签须与 `Config/Version.xcconfig` 完全一致，且提交已在默认分支上。成功后补丁号和构建号各加 1，例如 `1.2.3 (42) → 1.2.4 (43)`；已打包 IPA 保留标签版本。打包失败不递增，同一发布重跑不会重复递增；不自动上传 TestFlight 或提交审核。
+推送 `v*` 标签会触发 `.github/workflows/release.yml`：发布脚本检查（跳过 iOS 单元测试与 UI 测试）→ 签名 IPA → 上传产物 → 提交下一版本。标签须与 `Config/Version.xcconfig` 完全一致，且提交已在默认分支上。成功后补丁号和构建号各加 1，例如 `1.2.3 (42) → 1.2.4 (43)`；已打包 IPA 保留标签版本。打包失败不递增，同一发布重跑不会重复递增；不自动上传 TestFlight 或提交审核。
 
 使用前配置仓库 Secrets：`IOS_TEAM_ID`、`IOS_CERTIFICATE_BASE64`（发行 P12）、`IOS_CERTIFICATE_PASSWORD`、`IOS_APP_PROFILE_BASE64` 和 `IOS_WIDGET_PROFILE_BASE64`（主应用和组件分别对应的 App Store Connect 描述文件，均启用共享 App Group）。Base64 值不可含换行。分支规则须允许 Actions 机器人向默认分支提交。运行器兼容性与失败恢复见[发布配置](Docs/Releasing.md)。
 
