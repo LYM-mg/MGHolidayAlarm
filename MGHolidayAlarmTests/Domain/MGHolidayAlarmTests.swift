@@ -37,6 +37,36 @@ struct MGHolidayAlarmTests {
         ], calendar: calendar)
     }
 
+    @Test func updatingSharedTemplateChangesBothAlarmsWithoutChangingTheirSettings() {
+        var template = WorkTemplate()
+        var first = SmartAlarm()
+        var second = SmartAlarm()
+        first.templateID = template.id
+        second.templateID = template.id
+        second.hour = 9
+        second.soundID = UUID()
+        template.rule.skipsHolidays = false
+        template.rule.weekdays = [7]
+        #expect(engine.decision(on: date(1, 3), alarm: template.applying(to: first), overrides: [:]).isWorkday)
+        template.rule.weekdays = [1]
+        for alarm in [first, second] {
+            let resolved = template.applying(to: alarm)
+            #expect(!engine.decision(on: date(1, 3), alarm: resolved, overrides: [:]).isWorkday)
+            #expect(engine.decision(on: date(1, 4), alarm: resolved, overrides: [:]).isWorkday)
+            #expect(resolved.hour == alarm.hour && resolved.soundID == alarm.soundID)
+        }
+    }
+
+    @Test func manualRestPreventsRingingEvenWhenRestSoundsAreEnabled() {
+        var alarm = SmartAlarm()
+        alarm.ringsOnRestDays = true
+        alarm.restSoundID = UUID()
+        let overrides: [String: DayOverride] = ["2026-01-04": .rest]
+        let result = engine.decision(on: date(1, 4), alarm: alarm, overrides: overrides)
+        #expect(!engine.shouldRing(alarm, decision: result))
+        #expect(engine.occurrences(for: alarm, after: date(1, 4), overrides: overrides, days: 1).isEmpty)
+    }
+
     @Test func sharedCycleAndDaySoundsRespectVacation() {
         var template = WorkTemplate()
         template.rule.skipsHolidays = false

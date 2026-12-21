@@ -9,6 +9,25 @@ import XCTest
 
 final class MGHolidayAlarmUITests: XCTestCase {
     @MainActor
+    func testVacationRequiresSelectionAndClosesWithoutSaving() {
+        let app = XCUIApplication()
+        app.launchEnvironment["UI_TEST_LANGUAGE"] = "en"
+        app.launch()
+        let vacation = app.buttons["openVacation"]
+        XCTAssertTrue(vacation.waitForExistence(timeout: 10))
+        waitUntilReady(vacation)
+        vacation.tap()
+        let save = app.buttons["saveVacation"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        if !app.buttons["removeVacation"].exists { XCTAssertFalse(save.isEnabled) }
+        let close = app.buttons["closeVacation"]
+        XCTAssertTrue(close.exists)
+        close.tap()
+        XCTAssertTrue(vacation.waitForExistence(timeout: 5))
+        XCTAssertFalse(save.exists)
+    }
+
+    @MainActor
     func testLanguageAndAppearancePersist() {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -64,6 +83,7 @@ final class MGHolidayAlarmUITests: XCTestCase {
         app.launch()
         let addButton = app.buttons["addAlarm"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 10))
+        waitUntilReady(addButton)
         addButton.tap()
         XCTAssertTrue(app.textFields["alarmLabel"].waitForExistence(timeout: 5))
         let snooze = app.buttons["snoozeMinutes"]
@@ -113,4 +133,9 @@ final class MGHolidayAlarmUITests: XCTestCase {
         XCTAssertTrue(app.buttons["importAudio"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["openRecorder"].exists)
     }
+    private func waitUntilReady(_ element: XCUIElement) {
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == true AND enabled == true AND hittable == true"), object: element)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed)
+    }
+
 }

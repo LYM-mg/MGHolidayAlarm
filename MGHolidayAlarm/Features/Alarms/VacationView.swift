@@ -39,7 +39,7 @@ struct VacationView: View {
                     if store.vacation != nil {
                         Button(L10n.tr("取消放假计划"), role: .destructive) {
                             Task { await store.setVacation(nil); if store.errorMessage == nil { dismiss() } else { attempted = true } }
-                        }
+                        }.accessibilityIdentifier("removeVacation")
                     }
                 }
             }
@@ -47,9 +47,10 @@ struct VacationView: View {
             .interactiveDismissDisabled(store.isBusy)
             .navigationTitle(L10n.tr("放假模式"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L10n.tr("关闭")) { dismiss() }.disabled(store.isBusy) }
+                ToolbarItem(placement: .cancellationAction) { Button(L10n.tr("关闭")) { dismiss() }.disabled(store.isBusy).accessibilityIdentifier("closeVacation") }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L10n.tr("保存")) { Task { await store.setVacation(plan); attempted = true } }
+                        .accessibilityIdentifier("saveVacation")
                         .disabled(store.isBusy || selected.isEmpty || plan.start > plan.end || plan.end < store.engine.key(for: .now))
                 }
             }

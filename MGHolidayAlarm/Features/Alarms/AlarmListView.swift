@@ -89,7 +89,7 @@ struct AlarmListView: View {
             .navigationTitle(L10n.tr("假日闹钟"))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(L10n.tr("放假模式"), systemImage: "sun.max") { showingVacation = true }
+                    Button(L10n.tr("放假模式"), systemImage: "sun.max") { showingVacation = true }.accessibilityIdentifier("openVacation")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(L10n.tr("新建闹钟"), systemImage: "plus") { editing = SmartAlarm(); editing?.label = L10n.tr("早起通勤") }
