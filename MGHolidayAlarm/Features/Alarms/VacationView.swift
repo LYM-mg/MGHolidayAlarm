@@ -27,7 +27,11 @@ struct VacationView: View {
                 Section {
                     Text(L10n.tr("起止日期均包含在内。假期结束后按原规则恢复；未登记的提醒仍需打开应用补排。已响铃或贪睡的闹钟不受影响。"))
                         .font(.footnote).foregroundStyle(.secondary)
+                    if !selected.isEmpty && plan.start <= plan.end {
+                        Text(store.impactPreview(vacation: plan)).font(.footnote)
+                    }
                     if attempted {
+                        if let summary = store.syncSummary { Text(summary).font(.footnote) }
                         if let error = store.errorMessage { Text(error).foregroundStyle(.red) }
                         else if store.didVerifySchedule && store.vacation == plan {
                             ForEach(store.alarms.filter { selected.contains($0.id) && $0.isEnabled }) { alarm in

@@ -58,6 +58,34 @@ final class AlarmStore {
     private var updatingHolidays = false
     private var cachedHolidays: [HolidayDataset] = []
 
+    private(set) var scheduleFailures: [UUID: [Date: String]] = [:]
+    private(set) var syncSummary: String?
+
+    func expectedDates(for alarm: SmartAlarm, now: Date = .now) -> [Date] {
+        engine.occurrences(for: alarm, after: now, overrides: overrides(for: alarm), vacation: vacation)
+    }
+
+    func impactPreview(vacation proposed: VacationPlan? = nil, template: WorkTemplate? = nil) -> String {
+        let now = Date.now
+        let affected = alarms.filter { alarm in
+            alarm.isEnabled && (template.map { alarm.oneTimeDate == nil && alarm.templateID == $0.id }
+                ?? (proposed?.alarmIDs.contains(alarm.id) == true || vacation?.alarmIDs.contains(alarm.id) == true))
+        }
+        var removed = 0
+        var next: Date?
+        for alarm in affected {
+            let rule = template?.applying(to: alarm) ?? alarm
+            let exceptions = template.map { $0.overrides.merging(overrides) { _, global in global } } ?? overrides(for: alarm)
+            let dates = engine.occurrences(for: rule, after: now, overrides: exceptions, vacation: template == nil ? proposed : vacation)
+            let allowed = Set(dates)
+            removed += confirmedSchedule(for: alarm.id).filter { !allowed.contains($0.date) }.count
+            let first = dates.first { date in proposed.map { engine.key(for: date) > $0.end } ?? true }
+            if let first, next.map({ first < $0 }) ?? true { next = first }
+        }
+        let estimate = next.map { $0.formatted(.dateTime.month().day().weekday().hour().minute().locale(L10n.locale)) } ?? L10n.tr("暂无预计响铃")
+        return L10n.format("schedule.impact", affected.count, removed, estimate)
+    }
+
     var vacation: VacationPlan? { state.vacation }
 
     func setVacation(_ plan: VacationPlan?) async {
@@ -239,6 +267,8 @@ final class AlarmStore {
 
     private func reconcile(requestPermission: Bool) async throws {
         didVerifySchedule = false
+        syncSummary = nil
+        scheduleFailures = [:]
         reachedSystemAlarmLimit = false
         if manager.authorizationState == .notDetermined, requestPermission {
             _ = try await manager.requestAuthorization()
@@ -272,7 +302,7 @@ final class AlarmStore {
         let enabledIDs = Set(enabled.map(\.id))
         let activeCount = state.scheduled.filter { activeIDs.contains($0.id) && enabledIDs.contains($0.alarmID) }.count
         let candidates = enabled.flatMap { alarm in
-            let fingerprint = "activity-v2|" + L10n.language + "|" + alarm.schedulingFingerprint
+            let fingerprint = "activity-v3|" + L10n.language + "|" + [alarm.label, String(alarm.effectiveSnoozeMinutes)].joined(separator: "|")
             let activeDates = Set(state.scheduled.filter { $0.alarmID == alarm.id && activeIDs.contains($0.id) }.map(\.date))
             return engine.occurrences(for: alarm, after: now, overrides: overrides(for: alarm), vacation: vacation).filter { !activeDates.contains($0) }.enumerated().map { index, date in
                 (round: index, alarm: alarm, date: date, fingerprint: fingerprint + "|" + (engine.soundID(for: alarm, on: date, overrides: overrides(for: alarm))?.uuidString ?? "default"))
@@ -289,11 +319,27 @@ final class AlarmStore {
         }
         let keepIDs = Set(keep.map(\.id))
         // AlarmManager exposes only this app's alarms. Remove stale and crash-orphaned entries.
-        for id in actualIDs.subtracting(keepIDs) { try manager.cancel(id: id) }
-        state.scheduled = keep
+        var blocked = Set<UUID>()
+        var cancellationFailures = 0
+        for id in actualIDs.subtracting(keepIDs) {
+            do {
+                try manager.cancel(id: id)
+                state.scheduled.removeAll { $0.id == id }
+            } catch {
+                cancellationFailures += 1
+                if let stale = state.scheduled.first(where: { $0.id == id }) {
+                    blocked.insert(stale.alarmID)
+                    scheduleFailures[stale.alarmID, default: [:]][stale.date] = L10n.tr("旧提醒未能取消")
+                }
+            }
+        }
         try persist()
         for (alarm, date, fingerprint) in desired {
             if state.scheduled.contains(where: { $0.alarmID == alarm.id && $0.date == date && $0.fingerprint == fingerprint }) { continue }
+            if blocked.contains(alarm.id) || reachedSystemAlarmLimit {
+                scheduleFailures[alarm.id, default: [:]][date] = L10n.tr(blocked.contains(alarm.id) ? "旧提醒未能取消" : "系统容量已满")
+                continue
+            }
             let entry = ScheduledOccurrence(id: UUID(), alarmID: alarm.id, date: date, fingerprint: fingerprint)
             let presentation = AlarmPresentation(alert: AlarmPresentation.Alert(
                 title: LocalizedStringResource(stringLiteral: alarm.label.isEmpty ? L10n.tr("起床时间到了") : alarm.label),
@@ -306,23 +352,32 @@ final class AlarmStore {
                 metadata: AlarmDetails(label: alarm.label, scheduledTime: date), tintColor: Color(red: 0.39, green: 0.61, blue: 0.49))
             let soundID = engine.soundID(for: alarm, on: date, overrides: overrides(for: alarm))
             let ringtone = ringtones.first { $0.id == soundID }
-            if let ringtone { _ = try AudioProcessor.ensureAvailable(ringtone.filename) }
+
             let configuration = AlarmManager.AlarmConfiguration(
                 countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: TimeInterval(alarm.effectiveSnoozeMinutes * 60)),
                 schedule: .fixed(date), attributes: attributes,
                 secondaryIntent: TrackHolidaySnoozeIntent(alarmID: entry.id, label: alarm.label, minutes: alarm.effectiveSnoozeMinutes),
                 sound: ringtone.map { .named($0.filename) } ?? .default)
             do {
+                if let ringtone { _ = try AudioProcessor.ensureAvailable(ringtone.filename) }
                 _ = try await manager.schedule(id: entry.id, configuration: configuration)
             } catch AlarmManager.AlarmError.maximumLimitReached {
                 reachedSystemAlarmLimit = true
-                break
+                scheduleFailures[alarm.id, default: [:]][date] = L10n.tr("系统容量已满")
+                continue
+            } catch {
+                scheduleFailures[alarm.id, default: [:]][date] = error.localizedDescription
+                continue
             }
             state.scheduled.append(entry)
             try persist()
         }
         handledActionIDs = Set(observedActions.map(\.id))
         didVerifySchedule = true
+        let registered = desired.filter { alarm, date, fingerprint in
+            state.scheduled.contains { $0.alarmID == alarm.id && $0.date == date && $0.fingerprint == fingerprint }
+        }.count
+        syncSummary = L10n.format("schedule.result", registered, desired.count - registered, cancellationFailures)
     }
 
     static var soundsDirectory: URL { URL.libraryDirectory.appending(path: "Sounds", directoryHint: .isDirectory) }

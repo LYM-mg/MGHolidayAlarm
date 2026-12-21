@@ -52,12 +52,24 @@ struct AlarmListView: View {
                                         .font(.caption).foregroundStyle(.secondary)
                                     if !alarm.isEnabled {
                                         Text(L10n.tr("已关闭")).font(.caption).foregroundStyle(.secondary)
-                                    } else if let last = store.confirmedSchedule(for: alarm.id).last {
-                                        Text(L10n.format("alarm.last", last.date.formatted(.dateTime.year().month().day().hour().minute().locale(L10n.locale))))
-                                            .font(.caption).foregroundStyle(.orange)
                                     } else {
-                                        Text(L10n.tr(store.authorized && store.didVerifySchedule ? "暂无已登记提醒" : "系统排程尚未核验"))
-                                            .font(.caption).foregroundStyle(.secondary)
+                                        let confirmed = store.confirmedSchedule(for: alarm.id)
+                                        if let next = confirmed.first {
+                                            Text(L10n.format("schedule.next", next.date.formatted(.dateTime.weekday().hour().minute().locale(L10n.locale))))
+                                                .font(.subheadline).foregroundStyle(.orange)
+                                        }
+                                        if let expected = store.expectedDates(for: alarm).first,
+                                           !confirmed.contains(where: { $0.date == expected }) || store.scheduleFailures[alarm.id]?[expected] != nil {
+                                            let reason = store.scheduleFailures[alarm.id]?[expected] ?? L10n.tr(!store.authorized ? "未获得闹钟权限" : store.didVerifySchedule ? "暂无已登记提醒" : "系统排程尚未核验")
+                                            Text(L10n.format("schedule.missing", expected.formatted(.dateTime.month().day().weekday().hour().minute().locale(L10n.locale)), reason))
+                                                .font(.caption).foregroundStyle(.red)
+                                        } else if confirmed.isEmpty {
+                                            Text(L10n.tr(store.didVerifySchedule ? "暂无已登记提醒" : "系统排程尚未核验")).font(.caption).foregroundStyle(.secondary)
+                                        }
+                                        if let last = confirmed.last {
+                                            Text(L10n.format("alarm.last", last.date.formatted(.dateTime.year().month().day().hour().minute().locale(L10n.locale))))
+                                                .font(.caption).foregroundStyle(.secondary)
+                                        }
                                     }
                                 }.frame(maxWidth: .infinity, alignment: .leading)
                             }.buttonStyle(.plain)
@@ -78,6 +90,7 @@ struct AlarmListView: View {
                     if let last = store.futureScheduled.last {
                         Text(L10n.format("alarm.last", last.date.formatted(.dateTime.year().month().day().hour().minute().locale(L10n.locale)))).font(.footnote)
                     }
+                    if let summary = store.syncSummary { Text(summary).font(.footnote) }
                     Button(L10n.tr("重新同步系统闹钟")) {
                         Task {
                             await store.refresh(requestPermission: true)
@@ -103,7 +116,7 @@ struct AlarmListView: View {
             .alert(L10n.tr("同步完成"), isPresented: $syncResult) {
                 Button(L10n.tr("确定"), role: .cancel) { }
             } message: {
-                Text(L10n.format("alarm.queued", store.futureScheduled.count) + (store.reachedSystemAlarmLimit ? "\n" + L10n.tr("已达到系统闹钟容量，部分日期尚未排程。") : ""))
+                Text((store.syncSummary ?? L10n.format("alarm.queued", store.futureScheduled.count)) + (store.reachedSystemAlarmLimit ? "\n" + L10n.tr("已达到系统闹钟容量，部分日期尚未排程。") : ""))
             }
         }
     }

@@ -23,6 +23,7 @@ struct WorkTemplatesView: View {
 private struct TemplateEditor: View {
     let store: AlarmStore
     @State var draft: WorkTemplate
+    @State private var saved = false
     @State private var overrideDate = Date.now
     @Environment(\.dismiss) private var dismiss
 
@@ -77,13 +78,17 @@ private struct TemplateEditor: View {
                         LabeledContent(key, value: L10n.tr(draft.overrides[key]?.rawValue ?? ""))
                     }
                 }
+                Section {
+                    Text(store.impactPreview(template: draft)).font(.footnote)
+                    if saved, let summary = store.syncSummary { Text(summary).font(.footnote) }
+                }
             }.navigationTitle(L10n.tr("作息模板"))
                 .disabled(store.isBusy)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button(L10n.tr("取消")) { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {
                         Button(L10n.tr("保存")) {
-                            Task { await store.saveTemplate(draft); if store.errorMessage == nil { dismiss() } }
+                            Task { await store.saveTemplate(draft); saved = store.errorMessage == nil }
                         }.disabled(store.isBusy || draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || (draft.rule.skipsHolidays && draft.rule.regions.isEmpty))
                     }
                 }

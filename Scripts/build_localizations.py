@@ -4,6 +4,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = """
+暂无预计响铃|暫無預計響鈴|No expected alarm
+旧提醒未能取消|舊提醒未能取消|Could not cancel the previous reminder
+系统容量已满|系統容量已滿|System capacity reached
+闹钟列表显示下一次已登记提醒和最近的排程缺口。|鬧鐘列表顯示下一次已登記提醒和最近的排程缺口。|The alarm list shows the next registered reminder and the nearest schedule gap.
+同步保留未变更的提醒，并报告部分失败。|同步保留未變更的提醒，並回報部分失敗。|Sync preserves unchanged reminders and reports partial failures.
+保存放假计划或作息模板前可查看排程影响。|儲存放假計畫或作息範本前可查看排程影響。|Preview schedule changes before saving a vacation or work template.
 放假模式：按日期范围暂停指定闹钟，结束后恢复原有规则。|放假模式：依日期範圍暫停指定鬧鐘，結束後恢復原有規則。|Vacation mode pauses selected alarms for a date range and resumes their normal rules afterward.
 日历显示响铃或跳过原因；闹钟列表显示各自最后一条已核验的排程。|日曆顯示響鈴或略過原因；鬧鐘列表顯示各自最後一筆已核驗的排程。|The calendar explains why alarms ring or are skipped, and the alarm list shows each alarm’s last verified schedule entry.
 多个闹钟可共用作息模板，支持双休、大小周、地区假期、手动覆盖及自定义轮班周期。|多個鬧鐘可共用作息範本，支援雙休、大小週、地區假期、手動覆寫及自訂輪班週期。|Share work templates across alarms, with weekends off, alternating Saturdays, regional holidays, manual overrides, and custom shift cycles.
@@ -265,6 +271,10 @@ iOS 26+ · 本地优先体验版|iOS 26+ · 本機優先體驗版|iOS 26+ · Loc
 
 # Explicit format strings: preserve specifier types across all three locales.
 FORMATS = """
+schedule.impact|规则预览：涉及 %lld 个启用闹钟，预计取消 %lld 次已登记提醒，首次预计 %@|規則預覽：涉及 %lld 個啟用鬧鐘，預計取消 %lld 次已登記提醒，首次預計 %@|Rule preview: %lld enabled alarms, %lld registered reminders expected to be cancelled, first expected: %@
+schedule.result|本次目标：已登记 %lld 次，未登记 %lld 次；取消失败 %lld 次|本次目標：已登記 %lld 次，未登記 %lld 次；取消失敗 %lld 次|Sync targets: %lld registered, %lld not registered, %lld cancellation failures
+schedule.next|下一次已登记：%@|下一次已登記：%@|Next registered: %@
+schedule.missing|预计 %@ · %@|預計 %@ · %@|Expected %@ · %@
 cycle.summary|上 %lld 天 · 休 %lld 天|上 %lld 天 · 休 %lld 天|%lld days on · %lld days off
 cycle.rest|休息 %lld 天|休息 %lld 天|%lld rest days
 calendar.reasonRegistered|%@，已登记 %@|%@，已登記 %@|%@ · Registered for %@

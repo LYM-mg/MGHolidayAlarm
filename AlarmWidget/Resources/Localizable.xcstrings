@@ -1132,6 +1132,98 @@
         }
       }
     },
+    "schedule.impact" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rule preview: %lld enabled alarms, %lld registered reminders expected to be cancelled, first expected: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "规则预览：涉及 %lld 个启用闹钟，预计取消 %lld 次已登记提醒，首次预计 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "規則預覽：涉及 %lld 個啟用鬧鐘，預計取消 %lld 次已登記提醒，首次預計 %@"
+          }
+        }
+      }
+    },
+    "schedule.missing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expected %@ · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预计 %@ · %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "預計 %@ · %@"
+          }
+        }
+      }
+    },
+    "schedule.next" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next registered: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一次已登记：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一次已登記：%@"
+          }
+        }
+      }
+    },
+    "schedule.result" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync targets: %lld registered, %lld not registered, %lld cancellation failures"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本次目标：已登记 %lld 次，未登记 %lld 次；取消失败 %lld 次"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本次目標：已登記 %lld 次，未登記 %lld 次；取消失敗 %lld 次"
+          }
+        }
+      }
+    },
     "settings.source" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2190,6 +2282,29 @@
         }
       }
     },
+    "保存放假计划或作息模板前可查看排程影响。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview schedule changes before saving a vacation or work template."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存放假计划或作息模板前可查看排程影响。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存放假計畫或作息範本前可查看排程影響。"
+          }
+        }
+      }
+    },
     "倒计时已暂停" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2991,6 +3106,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可用鈴聲"
+          }
+        }
+      }
+    },
+    "同步保留未变更的提醒，并报告部分失败。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync preserves unchanged reminders and reports partial failures."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步保留未变更的提醒，并报告部分失败。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同步保留未變更的提醒，並回報部分失敗。"
           }
         }
       }
@@ -5226,6 +5364,29 @@
         }
       }
     },
+    "旧提醒未能取消" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not cancel the previous reminder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旧提醒未能取消"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "舊提醒未能取消"
+          }
+        }
+      }
+    },
     "早起通勤" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5498,6 +5659,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暫無已確認的系統排程"
+          }
+        }
+      }
+    },
+    "暂无预计响铃" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No expected alarm"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂无预计响铃"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫無預計響鈴"
           }
         }
       }
@@ -6372,6 +6556,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "简体中文"
+          }
+        }
+      }
+    },
+    "系统容量已满" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System capacity reached"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统容量已满"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系統容量已滿"
           }
         }
       }
@@ -7729,6 +7936,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "鬧鐘仰賴系統權限與裝置設定；重要事項請使用備用提醒。假期資料僅供參考。只匯入有權使用的音訊。錄音和鈴聲儲存在本機；僅在你主動傳送郵件時，意見內容才會離開應用程式。"
+          }
+        }
+      }
+    },
+    "闹钟列表显示下一次已登记提醒和最近的排程缺口。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The alarm list shows the next registered reminder and the nearest schedule gap."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "闹钟列表显示下一次已登记提醒和最近的排程缺口。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鬧鐘列表顯示下一次已登記提醒和最近的排程缺口。"
           }
         }
       }
