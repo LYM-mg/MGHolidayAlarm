@@ -6,7 +6,13 @@ private struct ReleaseEntry: Identifiable {
     var highlights: [String]
 
     static let history = [
-        ReleaseEntry(id: "1.0.1", released: false, highlights: [
+        ReleaseEntry(id: "1.0.2", released: false, highlights: [
+            "放假模式：按日期范围暂停指定闹钟，结束后恢复原有规则。",
+            "日历显示响铃或跳过原因；闹钟列表显示各自最后一条已核验的排程。",
+            "多个闹钟可共用作息模板，支持双休、大小周、地区假期、手动覆盖及自定义轮班周期。",
+            "可分别设置常规、补班日和休息日铃声；休息日响铃默认关闭。"
+        ]),
+        ReleaseEntry(id: "1.0.1", released: true, highlights: [
             "一次性闹钟、大小周、排程优化与同步反馈。", "农历月历、角标与快速日期跳转。",
             "自定义铃声排序及浮动试听控制。", "帮助、邮件反馈、评分与版本记录。"
         ]),

@@ -19,6 +19,11 @@ struct SmartAlarm: Codable, Identifiable, Equatable {
     var regions: Set<HolidayRegion> = [.cn]
     var weekdays: Set<Int> = [2, 3, 4, 5, 6]
     var soundID: UUID?
+    var templateID: UUID?
+    var cycle: WorkCycle?
+    var makeupSoundID: UUID?
+    var restSoundID: UUID?
+    var ringsOnRestDays: Bool?
     var oneTimeDate: Date?
     var workingSaturdayAnchor: Date?
     var timeText: String { String(format: "%02d:%02d", hour, minute) }
@@ -33,7 +38,7 @@ struct SmartAlarm: Codable, Identifiable, Equatable {
     
     enum CodingKeys: String, CodingKey {
         case id, label, hour, minute, isEnabled, skipsHolidays, regions, weekdays, soundID, snoozeMinutes
-        case oneTimeDate, workingSaturdayAnchor
+        case oneTimeDate, workingSaturdayAnchor, templateID, cycle, makeupSoundID, restSoundID, ringsOnRestDays
     }
     
     init() { }
@@ -51,6 +56,41 @@ struct SmartAlarm: Codable, Identifiable, Equatable {
         soundID = try values.decodeIfPresent(UUID.self, forKey: .soundID)
         oneTimeDate = try values.decodeIfPresent(Date.self, forKey: .oneTimeDate)
         workingSaturdayAnchor = try values.decodeIfPresent(Date.self, forKey: .workingSaturdayAnchor)
+        templateID = try values.decodeIfPresent(UUID.self, forKey: .templateID)
+        cycle = try values.decodeIfPresent(WorkCycle.self, forKey: .cycle)
+        makeupSoundID = try values.decodeIfPresent(UUID.self, forKey: .makeupSoundID)
+        restSoundID = try values.decodeIfPresent(UUID.self, forKey: .restSoundID)
+        ringsOnRestDays = try values.decodeIfPresent(Bool.self, forKey: .ringsOnRestDays)
         snoozeMinutes = min(60, max(1, try values.decodeIfPresent(Int.self, forKey: .snoozeMinutes) ?? 9))
+    }
+}
+
+struct WorkCycle: Codable, Equatable {
+    var anchor = Date.now
+    var work = 4
+    var rest = 2
+
+    func works(offset: Int) -> Bool {
+        let on = min(30, max(1, work))
+        let length = on + min(30, max(1, rest))
+        return ((offset % length) + length) % length < on
+    }
+}
+
+struct WorkTemplate: Codable, Identifiable {
+    var id = UUID()
+    var name = ""
+    var rule = SmartAlarm()
+    var overrides: [String: DayOverride] = [:]
+
+    func applying(to alarm: SmartAlarm) -> SmartAlarm {
+        guard alarm.oneTimeDate == nil else { return alarm }
+        var result = alarm
+        result.weekdays = rule.weekdays
+        result.workingSaturdayAnchor = rule.workingSaturdayAnchor
+        result.skipsHolidays = rule.skipsHolidays
+        result.regions = rule.regions
+        result.cycle = rule.cycle
+        return result
     }
 }

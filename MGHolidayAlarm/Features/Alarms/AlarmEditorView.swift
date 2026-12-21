@@ -30,6 +30,12 @@ struct AlarmEditorView: View {
                     }
                 }
                 if draft.oneTimeDate == nil {
+                    Picker(L10n.tr("作息模板"), selection: $draft.templateID) {
+                        Text(L10n.tr("独立作息")).tag(UUID?.none)
+                        ForEach(store.templates) { Text($0.name).tag(Optional($0.id)) }
+                    }
+                }
+                if draft.oneTimeDate == nil && draft.templateID == nil {
                 Section(L10n.tr("每周作息")) {
                     Toggle(L10n.tr("大小周"), isOn: Binding(get: { draft.workingSaturdayAnchor != nil }, set: { enabled in
                         draft.workingSaturdayAnchor = enabled ? .now : nil
@@ -70,11 +76,16 @@ struct AlarmEditorView: View {
                         Text(L10n.tr("系统默认")).tag(UUID?.none)
                         ForEach(store.ringtones) { Text($0.name).tag(Optional($0.id)) }
                     }
+                    if draft.oneTimeDate == nil {
+                        soundPicker("补班日铃声", selection: $draft.makeupSoundID)
+                        Toggle(L10n.tr("休息日也响铃"), isOn: Binding(get: { draft.ringsOnRestDays == true }, set: { draft.ringsOnRestDays = $0 }))
+                        if draft.ringsOnRestDays == true { soundPicker("休息日铃声", selection: $draft.restSoundID) }
+                    }
                     Text(L10n.tr("可先到铃声库导入音乐或录音。贪睡倒计时支持锁屏与灵动岛展示。"))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Section(L10n.tr("未来响铃 · 规则预览，保存后才排程")) {
-                    let dates = store.engine.occurrences(for: draft, after: .now, overrides: store.overrides)
+                    let dates = store.engine.occurrences(for: store.resolve(draft), after: .now, overrides: store.overrides(for: draft), vacation: store.vacation)
                     if dates.isEmpty { Text(L10n.tr("暂无可排程日期，请检查响铃时间、作息和假期数据。")) }
                     ForEach(Array(dates.prefix(5)), id: \.self) { Text($0, format: .dateTime.month().day().weekday().hour().minute()) }
                 }
@@ -84,12 +95,18 @@ struct AlarmEditorView: View {
                 ToolbarItem(placement: .cancellationAction) { Button(L10n.tr("取消")) { dismiss() }.accessibilityIdentifier("cancelAlarm") }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L10n.tr("保存")) { Task { await store.save(draft); if store.errorMessage == nil { dismiss() } } }
-                        .disabled(store.isBusy || (draft.oneTimeDate == nil && draft.skipsHolidays && draft.regions.isEmpty) ||
+                        .disabled(store.isBusy || (draft.oneTimeDate == nil && draft.templateID == nil && draft.skipsHolidays && draft.regions.isEmpty) ||
                             (draft.isEnabled && draft.oneTimeDate != nil && store.engine.occurrences(for: draft, after: .now, overrides: [:]).isEmpty))
                         .accessibilityIdentifier("saveAlarm")
                 }
             }
             .interactiveDismissDisabled(store.isBusy).disabled(store.isBusy)
+        }
+    }
+    private func soundPicker(_ title: String, selection: Binding<UUID?>) -> some View {
+        Picker(L10n.tr(title), selection: selection) {
+            Text(L10n.tr("沿用闹钟铃声")).tag(UUID?.none)
+            ForEach(store.ringtones) { Text($0.name).tag(Optional($0.id)) }
         }
     }
 }

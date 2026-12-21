@@ -22,9 +22,11 @@ struct ScheduledOccurrence: Codable, Identifiable {
 
 private struct SavedState: Codable {
     var alarms: [SmartAlarm] = []
+    var templates: [WorkTemplate]?
     var overrides: [String: DayOverride] = [:]
     var ringtones: [Ringtone] = []
     var scheduled: [ScheduledOccurrence] = []
+    var vacation: VacationPlan?
 }
 
 enum AlarmAppError: LocalizedError {
@@ -56,11 +58,56 @@ final class AlarmStore {
     private var updatingHolidays = false
     private var cachedHolidays: [HolidayDataset] = []
 
-    var alarms: [SmartAlarm] { state.alarms }
+    var vacation: VacationPlan? { state.vacation }
+
+    func setVacation(_ plan: VacationPlan?) async {
+        guard !isBusy, !loadFailed else { return }
+        errorMessage = nil
+        await mutate { self.state.vacation = plan }
+    }
+
+    var templates: [WorkTemplate] { state.templates ?? [] }
+    var alarms: [SmartAlarm] { state.alarms.map(resolve) }
+
+    func resolve(_ alarm: SmartAlarm) -> SmartAlarm {
+        templates.first { $0.id == alarm.templateID }?.applying(to: alarm) ?? alarm
+    }
+
+    func overrides(for alarm: SmartAlarm) -> [String: DayOverride] {
+        guard alarm.oneTimeDate == nil, let template = templates.first(where: { $0.id == alarm.templateID }) else { return overrides }
+        return template.overrides.merging(overrides) { _, global in global }
+    }
+
+    func saveTemplate(_ template: WorkTemplate) async {
+        errorMessage = nil
+        await mutate {
+            var items = self.templates
+            if let index = items.firstIndex(where: { $0.id == template.id }) { items[index] = template }
+            else { items.append(template) }
+            self.state.templates = items
+        }
+    }
+
+    func deleteTemplate(_ template: WorkTemplate) async {
+        errorMessage = nil
+        await mutate {
+            for index in self.state.alarms.indices where self.state.alarms[index].templateID == template.id {
+                self.state.alarms[index] = template.applying(to: self.state.alarms[index])
+                self.state.alarms[index].templateID = nil
+            }
+            self.state.templates = self.templates.filter { $0.id != template.id }
+        }
+    }
+
     var overrides: [String: DayOverride] { state.overrides }
     var ringtones: [Ringtone] { state.ringtones }
     var scheduled: [ScheduledOccurrence] { state.scheduled.sorted { $0.date < $1.date } }
     var futureScheduled: [ScheduledOccurrence] { scheduled.filter { $0.date > .now } }
+
+    func confirmedSchedule(for alarmID: UUID) -> [ScheduledOccurrence] {
+        guard authorized, didVerifySchedule else { return [] }
+        return futureScheduled.filter { $0.alarmID == alarmID }
+    }
 
     init() {
         fileURL = URL.applicationSupportDirectory.appending(path: "holiday-alarm.json")
@@ -227,8 +274,8 @@ final class AlarmStore {
         let candidates = enabled.flatMap { alarm in
             let fingerprint = "activity-v2|" + L10n.language + "|" + alarm.schedulingFingerprint
             let activeDates = Set(state.scheduled.filter { $0.alarmID == alarm.id && activeIDs.contains($0.id) }.map(\.date))
-            return engine.occurrences(for: alarm, after: now, overrides: overrides).filter { !activeDates.contains($0) }.enumerated().map { index, date in
-                (round: index, alarm: alarm, date: date, fingerprint: fingerprint)
+            return engine.occurrences(for: alarm, after: now, overrides: overrides(for: alarm), vacation: vacation).filter { !activeDates.contains($0) }.enumerated().map { index, date in
+                (round: index, alarm: alarm, date: date, fingerprint: fingerprint + "|" + (engine.soundID(for: alarm, on: date, overrides: overrides(for: alarm))?.uuidString ?? "default"))
             }
         }
         let desired = candidates.sorted {
@@ -257,7 +304,8 @@ final class AlarmStore {
                 paused: AlarmPresentation.Paused(title: L10n.resource("闹钟已暂停"), resumeButton: AlarmButton(text: L10n.resource("继续"), textColor: .white, systemImageName: "play.fill")))
             let attributes = AlarmAttributes(presentation: presentation,
                 metadata: AlarmDetails(label: alarm.label, scheduledTime: date), tintColor: Color(red: 0.39, green: 0.61, blue: 0.49))
-            let ringtone = ringtones.first { $0.id == alarm.soundID }
+            let soundID = engine.soundID(for: alarm, on: date, overrides: overrides(for: alarm))
+            let ringtone = ringtones.first { $0.id == soundID }
             if let ringtone { _ = try AudioProcessor.ensureAvailable(ringtone.filename) }
             let configuration = AlarmManager.AlarmConfiguration(
                 countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: TimeInterval(alarm.effectiveSnoozeMinutes * 60)),
@@ -346,8 +394,10 @@ final class AlarmStore {
         errorMessage = nil
         await mutate {
             self.state.ringtones.removeAll { $0.id == sound.id }
-            for index in self.state.alarms.indices where self.state.alarms[index].soundID == sound.id {
-                self.state.alarms[index].soundID = nil
+            for index in self.state.alarms.indices {
+                if self.state.alarms[index].soundID == sound.id { self.state.alarms[index].soundID = nil }
+                if self.state.alarms[index].makeupSoundID == sound.id { self.state.alarms[index].makeupSoundID = nil }
+                if self.state.alarms[index].restSoundID == sound.id { self.state.alarms[index].restSoundID = nil }
             }
         }
         guard didVerifySchedule, errorMessage == nil, !ringtones.contains(where: { $0.id == sound.id }),

@@ -25,7 +25,19 @@ struct DayDecision {
     var isWorkday: Bool
     var reason: String
     var hasCoverage: Bool
+    var isMakeup = false
+    var explicitlyPaused = false
 }
+struct VacationPlan: Codable, Equatable {
+    var start: String
+    var end: String
+    var alarmIDs: Set<UUID>
+
+    func pauses(_ id: UUID, on day: String) -> Bool {
+        alarmIDs.contains(id) && start <= day && day <= end
+    }
+}
+
 struct HolidayEngine {
     static let schedulingDays = 180
     static let schedulingBudget = 360
@@ -40,14 +52,17 @@ struct HolidayEngine {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
     }
-    func decision(on date: Date, alarm: SmartAlarm, overrides: [String: DayOverride]) -> DayDecision {
+    func decision(on date: Date, alarm: SmartAlarm, overrides: [String: DayOverride], vacation: VacationPlan? = nil) -> DayDecision {
+        if vacation?.pauses(alarm.id, on: key(for: date)) == true {
+            return DayDecision(isWorkday: false, reason: L10n.tr("放假模式"), hasCoverage: true, explicitlyPaused: true)
+        }
         if let oneTimeDate = alarm.oneTimeDate {
             let matches = calendar.isDate(date, inSameDayAs: oneTimeDate)
             return DayDecision(isWorkday: matches, reason: matches ? L10n.tr("一次性") : "", hasCoverage: true)
         }
         let key = key(for: date)
         if let manual = overrides[key] {
-            return DayDecision(isWorkday: manual == .work, reason: L10n.tr(manual == .work ? "手动工作日" : "手动休息日"), hasCoverage: true)
+            return DayDecision(isWorkday: manual == .work, reason: L10n.tr(manual == .work ? "手动工作日" : "手动休息日"), hasCoverage: true, explicitlyPaused: manual == .rest)
         }
         let weekday = calendar.component(.weekday, from: date)
         let year = calendar.component(.year, from: date)
@@ -62,30 +77,45 @@ struct HolidayEngine {
                 return DayDecision(isWorkday: false, reason: L10n.tr("香港公众假期 · 星期日"), hasCoverage: covered)
             }
             if let work = records.first(where: { !$0.isOffDay }) {
-                return DayDecision(isWorkday: true, reason: L10n.format("holiday.makeup", L10n.tr(work.name)), hasCoverage: covered)
+                return DayDecision(isWorkday: true, reason: L10n.format("holiday.makeup", L10n.tr(work.name)), hasCoverage: covered, isMakeup: true)
             }
         }
         var works = alarm.weekdays.contains(weekday)
-        if weekday == 7, let anchor = alarm.workingSaturdayAnchor {
+        if let cycle = alarm.cycle {
+            let offset = calendar.dateComponents([.day], from: calendar.startOfDay(for: cycle.anchor), to: calendar.startOfDay(for: date)).day ?? 0
+            works = cycle.works(offset: offset)
+        } else if weekday == 7, let anchor = alarm.workingSaturdayAnchor {
             let anchorDay = calendar.startOfDay(for: anchor)
             let daysSinceMonday = (calendar.component(.weekday, from: anchorDay) + 5) % 7
             let saturday = calendar.date(byAdding: .day, value: 5 - daysSinceMonday, to: anchorDay) ?? anchorDay
             let delta = calendar.dateComponents([.day], from: saturday, to: calendar.startOfDay(for: date)).day ?? 0
             works = delta.isMultiple(of: 14)
         }
-        return DayDecision(isWorkday: works, reason: L10n.tr(works ? "常规工作日" : "每周休息日"), hasCoverage: covered)
+        return DayDecision(isWorkday: works, reason: L10n.tr(works ? "常规工作日" : alarm.cycle == nil ? "每周休息日" : "轮班休息日"), hasCoverage: covered)
     }
-    func occurrences(for alarm: SmartAlarm, after now: Date, overrides: [String: DayOverride], days: Int = Self.schedulingDays) -> [Date] {
+    func shouldRing(_ alarm: SmartAlarm, decision: DayDecision) -> Bool {
+        decision.hasCoverage && !decision.explicitlyPaused && (decision.isWorkday || (alarm.oneTimeDate == nil && alarm.ringsOnRestDays == true))
+    }
+
+    func soundID(for alarm: SmartAlarm, on date: Date, overrides: [String: DayOverride]) -> UUID? {
+        let result = decision(on: date, alarm: alarm, overrides: overrides)
+        if result.isMakeup { return alarm.makeupSoundID ?? alarm.soundID }
+        if !result.isWorkday { return alarm.restSoundID ?? alarm.soundID }
+        return alarm.soundID
+    }
+
+    func occurrences(for alarm: SmartAlarm, after now: Date, overrides: [String: DayOverride], days: Int = Self.schedulingDays, vacation: VacationPlan? = nil) -> [Date] {
         guard alarm.isEnabled else { return [] }
         if let date = alarm.oneTimeDate {
             guard let fire = calendar.date(bySettingHour: alarm.hour, minute: alarm.minute, second: 0, of: date), fire > now else { return [] }
-            return [fire]
+            return vacation?.pauses(alarm.id, on: key(for: fire)) == true ? [] : [fire]
         }
         return (0..<days).compactMap { offset in
             guard let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: now)),
                   let fire = calendar.date(bySettingHour: alarm.hour, minute: alarm.minute, second: 0, of: day), fire > now else { return nil }
+            guard vacation?.pauses(alarm.id, on: key(for: fire)) != true else { return nil }
             let result = decision(on: day, alarm: alarm, overrides: overrides)
-            return result.isWorkday && result.hasCoverage ? fire : nil
+            return shouldRing(alarm, decision: result) ? fire : nil
         }
     }
 }

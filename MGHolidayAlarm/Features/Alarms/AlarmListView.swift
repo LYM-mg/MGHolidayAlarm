@@ -3,12 +3,14 @@ import SwiftUI
 struct AlarmListView: View {
     @Bindable var store: AlarmStore
     @State private var editing: SmartAlarm?
+    @State private var showingVacation = false
     @State private var syncResult = false
 
     private func repeatSummary(_ alarm: SmartAlarm) -> String {
         if let date = alarm.oneTimeDate {
             return L10n.tr("一次性") + " · " + date.formatted(.dateTime.year().month().day().locale(L10n.locale))
         }
+        if let cycle = alarm.cycle { return L10n.format("cycle.summary", cycle.work, cycle.rest) }
         var days = alarm.weekdays
         if alarm.workingSaturdayAnchor != nil { days.remove(7) }
         let workweek: Set<Int> = [2, 3, 4, 5, 6]
@@ -48,8 +50,15 @@ struct AlarmListView: View {
                                     Text(alarm.label.isEmpty ? L10n.tr("闹钟") : alarm.label).font(.headline)
                                     Label(repeatSummary(alarm), systemImage: alarm.oneTimeDate == nil ? "repeat" : "calendar")
                                         .font(.caption).foregroundStyle(.secondary)
-                                    let queued = store.futureScheduled.filter { $0.alarmID == alarm.id }.count
-                                    Text(alarm.isEnabled ? L10n.format("alarm.queued", queued) : L10n.tr("已关闭")).font(.caption).foregroundStyle(.orange)
+                                    if !alarm.isEnabled {
+                                        Text(L10n.tr("已关闭")).font(.caption).foregroundStyle(.secondary)
+                                    } else if let last = store.confirmedSchedule(for: alarm.id).last {
+                                        Text(L10n.format("alarm.last", last.date.formatted(.dateTime.year().month().day().hour().minute().locale(L10n.locale))))
+                                            .font(.caption).foregroundStyle(.orange)
+                                    } else {
+                                        Text(L10n.tr(store.authorized && store.didVerifySchedule ? "暂无已登记提醒" : "系统排程尚未核验"))
+                                            .font(.caption).foregroundStyle(.secondary)
+                                    }
                                 }.frame(maxWidth: .infinity, alignment: .leading)
                             }.buttonStyle(.plain)
                             Toggle(L10n.tr("启用闹钟"), isOn: Binding(get: { alarm.isEnabled }, set: { _ in Task { await store.toggle(alarm) } }))
@@ -80,12 +89,16 @@ struct AlarmListView: View {
             .navigationTitle(L10n.tr("假日闹钟"))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.tr("放假模式"), systemImage: "sun.max") { showingVacation = true }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button(L10n.tr("新建闹钟"), systemImage: "plus") { editing = SmartAlarm(); editing?.label = L10n.tr("早起通勤") }
                         .accessibilityIdentifier("addAlarm")
                 }
                 if store.isBusy { ToolbarItem(placement: .topBarLeading) { ProgressView() } }
             }
             .disabled(store.isBusy || store.loadFailed)
+            .sheet(isPresented: $showingVacation) { VacationView(store: store) }
             .sheet(item: $editing) { AlarmEditorView(store: store, draft: $0) }
             .alert(L10n.tr("同步完成"), isPresented: $syncResult) {
                 Button(L10n.tr("确定"), role: .cancel) { }

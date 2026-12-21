@@ -54,6 +54,7 @@ struct SettingsView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                     if let error = store.widgetSyncError { Label(error, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.red) }
                 }
+                NavigationLink(L10n.tr("作息模板")) { WorkTemplatesView(store: store).toolbarVisibility(.hidden, for: .tabBar) }
                 Section(L10n.tr("帮助与关于")) {
                     NavigationLink(L10n.tr("帮助")) { AppHelpView().toolbarVisibility(.hidden, for: .tabBar) }
                     NavigationLink(L10n.tr("反馈")) { FeedbackView(rating: false).toolbarVisibility(.hidden, for: .tabBar) }

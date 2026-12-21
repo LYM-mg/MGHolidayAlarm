@@ -37,6 +37,37 @@ struct MGHolidayAlarmTests {
         ], calendar: calendar)
     }
 
+    @Test func sharedCycleAndDaySoundsRespectVacation() {
+        var template = WorkTemplate()
+        template.rule.skipsHolidays = false
+        template.rule.cycle = WorkCycle(anchor: date(1, 2), work: 4, rest: 2)
+        var alarm = template.applying(to: SmartAlarm())
+        alarm.restSoundID = UUID()
+        #expect(!engine.decision(on: date(1, 1), alarm: alarm, overrides: [:]).isWorkday)
+        #expect(engine.decision(on: date(1, 2), alarm: alarm, overrides: [:]).isWorkday)
+        #expect(engine.soundID(for: alarm, on: date(1, 1), overrides: [:]) == alarm.restSoundID)
+        alarm.ringsOnRestDays = true
+        let vacation = VacationPlan(start: "2026-01-01", end: "2026-01-01", alarmIDs: [alarm.id])
+        #expect(engine.occurrences(for: alarm, after: date(1, 1), overrides: [:], days: 1, vacation: vacation).isEmpty)
+        var makeup = SmartAlarm()
+        makeup.makeupSoundID = UUID()
+        #expect(engine.soundID(for: makeup, on: date(1, 4), overrides: [:]) == makeup.makeupSoundID)
+    }
+
+    @Test func vacationPausesOnlySelectedAlarmsAndResumesAfterInclusiveEnd() {
+        var alarm = SmartAlarm()
+        alarm.skipsHolidays = false
+        alarm.weekdays = Set(1...7)
+        let plan = VacationPlan(start: "2026-01-02", end: "2026-01-03", alarmIDs: [alarm.id])
+        let expected = [date(1, 1, hour: 7, minute: 30), date(1, 4, hour: 7, minute: 30)]
+        #expect(engine.occurrences(for: alarm, after: date(1, 1), overrides: ["2026-01-02": .work], days: 4, vacation: plan) == expected)
+        var other = alarm
+        other.id = UUID()
+        #expect(engine.occurrences(for: other, after: date(1, 1), overrides: [:], days: 4, vacation: plan).count == 4)
+        alarm.oneTimeDate = date(1, 3)
+        #expect(engine.occurrences(for: alarm, after: date(1, 1), overrides: [:], vacation: plan).isEmpty)
+    }
+
     @Test func manualOverridesBeatHolidaysAndMakeupWorkdays() {
         let alarm = SmartAlarm()
         #expect(engine.decision(on: date(1, 1), alarm: alarm, overrides: ["2026-01-01": .work]).isWorkday)

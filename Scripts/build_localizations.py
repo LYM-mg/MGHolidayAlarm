@@ -4,6 +4,35 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS = """
+放假模式：按日期范围暂停指定闹钟，结束后恢复原有规则。|放假模式：依日期範圍暫停指定鬧鐘，結束後恢復原有規則。|Vacation mode pauses selected alarms for a date range and resumes their normal rules afterward.
+日历显示响铃或跳过原因；闹钟列表显示各自最后一条已核验的排程。|日曆顯示響鈴或略過原因；鬧鐘列表顯示各自最後一筆已核驗的排程。|The calendar explains why alarms ring or are skipped, and the alarm list shows each alarm’s last verified schedule entry.
+多个闹钟可共用作息模板，支持双休、大小周、地区假期、手动覆盖及自定义轮班周期。|多個鬧鐘可共用作息範本，支援雙休、大小週、地區假期、手動覆寫及自訂輪班週期。|Share work templates across alarms, with weekends off, alternating Saturdays, regional holidays, manual overrides, and custom shift cycles.
+可分别设置常规、补班日和休息日铃声；休息日响铃默认关闭。|可分別設定一般、補班日和休息日鈴聲；休息日響鈴預設關閉。|Set separate sounds for regular, make-up work, and rest days. Rest-day alarms are off by default.
+作息模板|作息範本|Work templates
+独立作息|獨立作息|Independent schedule
+新建模板|新增範本|New template
+模板名称|範本名稱|Template name
+轮班周期|輪班週期|Shift cycle
+周期首个工作日|週期首個工作日|First working day of cycle
+轮班休息日|輪班休息日|Shift rest day
+补班日铃声|補班日鈴聲|Make-up workday sound
+休息日铃声|休息日鈴聲|Rest day sound
+休息日也响铃|休息日也響鈴|Ring on rest days too
+沿用闹钟铃声|沿用鬧鐘鈴聲|Use the main alarm sound
+缺少假期数据，未排程|缺少假期資料，未排程|Not scheduled: holiday data unavailable
+不是一次性闹钟的响铃日期|不是一次性鬧鐘的響鈴日期|Not the one-time alarm date
+时间已过，无响铃记录|時間已過，無響鈴記錄|Time passed; no ringing history is available
+按规则应响，但系统尚未登记|依規則應響，但系統尚未登記|Expected to ring, but not registered with the system
+按规则应响，但系统排程尚未核验|依規則應響，但系統排程尚未核驗|Expected to ring, but the system schedule is unverified
+暂无已登记提醒|暫無已登記提醒|No registered reminders
+系统排程尚未核验|系統排程尚未核驗|System schedule unverified
+放假模式|放假模式|Vacation mode
+开始日期|開始日期|Start date
+结束日期|結束日期|End date
+选择暂停的闹钟|選擇暫停的鬧鐘|Choose alarms to pause
+取消放假计划|取消放假計畫|Remove vacation plan
+尚未登记假期后的提醒|尚未登記假期後的提醒|No alarm registered after vacation
+起止日期均包含在内。假期结束后按原规则恢复；未登记的提醒仍需打开应用补排。已响铃或贪睡的闹钟不受影响。|起止日期均包含在內。假期結束後依原規則恢復；未登記的提醒仍需開啟應用補排。已響鈴或貪睡的鬧鐘不受影響。|Both dates are inclusive. Your normal rules resume afterward. Reopen the app to schedule unregistered reminders. Alarms already ringing or snoozing are unaffected.
 删除铃声？使用它的闹钟将改用系统默认。|刪除鈴聲？使用它的鬧鐘將改用系統預設。|Delete this sound? Alarms using it will switch to the system default.
 已达到系统闹钟容量，部分日期尚未排程。|已達到系統鬧鐘容量，部分日期尚未排程。|The system alarm limit was reached. Some dates are not scheduled yet.
 未选择重复日|未選擇重複日|No repeat days selected
@@ -236,6 +265,11 @@ iOS 26+ · 本地优先体验版|iOS 26+ · 本機優先體驗版|iOS 26+ · Loc
 
 # Explicit format strings: preserve specifier types across all three locales.
 FORMATS = """
+cycle.summary|上 %lld 天 · 休 %lld 天|上 %lld 天 · 休 %lld 天|%lld days on · %lld days off
+cycle.rest|休息 %lld 天|休息 %lld 天|%lld rest days
+calendar.reasonRegistered|%@，已登记 %@|%@，已登記 %@|%@ · Registered for %@
+calendar.skipped|因%@跳过|因%@略過|Skipped: %@
+calendar.reasonPending|%@ · %@|%@ · %@|%@ · %@
 snooze.minutes|%d 分钟|%d 分鐘|%d min
 snooze.button|稍后 %d 分钟|稍後 %d 分鐘|Snooze %d min
 alarm.next|下一次系统闹钟 · %@|下次系統鬧鐘 · %@|Next system alarm · %@

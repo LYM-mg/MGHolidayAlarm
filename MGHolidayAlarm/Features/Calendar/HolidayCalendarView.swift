@@ -47,7 +47,7 @@ struct HolidayCalendarView: View {
                 }
 
                 Section(selected.formatted(.dateTime.year().month().day().weekday().locale(L10n.locale))) {
-                    let result = store.engine.decision(on: selected, alarm: template, overrides: store.overrides)
+                    let result = store.engine.decision(on: selected, alarm: template, overrides: store.overrides(for: template), vacation: store.vacation)
                     Label(L10n.format("calendar.decision", L10n.tr(result.isWorkday ? "班" : "休"), result.reason),
                           systemImage: result.isWorkday ? "briefcase.fill" : "leaf.fill")
                         .font(.headline).foregroundStyle(result.isWorkday ? .orange : .green)
@@ -55,12 +55,11 @@ struct HolidayCalendarView: View {
                         Label("该年份缺少假期数据，以下仅为基础作息，智能闹钟不会排程。", systemImage: "exclamationmark.triangle")
                             .font(.footnote).foregroundStyle(.red)
                     }
-                    let occurrences = store.futureScheduled.filter {
-                        store.authorized && store.didVerifySchedule && calendar.isDate($0.date, inSameDayAs: selected) && (alarmID == nil || $0.alarmID == alarmID)
-                    }
-                    ForEach(occurrences) { occurrence in
-                        Label(L10n.format("calendar.registered", occurrence.date.formatted(.dateTime.hour().minute().locale(L10n.locale))), systemImage: "alarm.fill")
-                            .font(.subheadline)
+                    ForEach(store.alarms.filter { alarmID == nil || $0.id == alarmID }) { alarm in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(alarm.label.isEmpty ? L10n.tr("闹钟") : alarm.label).font(.subheadline.bold())
+                            Text(scheduleExplanation(for: alarm)).font(.subheadline).foregroundStyle(.secondary)
+                        }
                     }
                     Button(L10n.format("calendar.rest", selected.formatted(.dateTime.month().day().locale(L10n.locale)))) { Task { await store.setOverride(.rest, date: selected) } }
                         .accessibilityIdentifier("markDayRest")
@@ -103,6 +102,24 @@ struct HolidayCalendarView: View {
         }
     }
 
+    private func scheduleExplanation(for alarm: SmartAlarm) -> String {
+        let decision = store.engine.decision(on: selected, alarm: alarm, overrides: store.overrides(for: alarm), vacation: store.vacation)
+        if let entry = store.confirmedSchedule(for: alarm.id).first(where: { calendar.isDate($0.date, inSameDayAs: selected) }) {
+            let time = entry.date.formatted(.dateTime.hour().minute().locale(L10n.locale))
+            return L10n.format("calendar.reasonRegistered", decision.reason, time)
+        }
+        if !alarm.isEnabled { return L10n.tr("已关闭") }
+        if !decision.hasCoverage { return L10n.tr("缺少假期数据，未排程") }
+        if store.vacation?.pauses(alarm.id, on: store.engine.key(for: selected)) == true || !store.engine.shouldRing(alarm, decision: decision) {
+            if decision.reason.isEmpty { return L10n.tr("不是一次性闹钟的响铃日期") }
+            return L10n.format("calendar.skipped", decision.reason)
+        }
+        guard let fire = calendar.date(bySettingHour: alarm.hour, minute: alarm.minute, second: 0, of: selected), fire > .now else {
+            return L10n.tr("时间已过，无响铃记录")
+        }
+        return L10n.format("calendar.reasonPending", decision.reason, L10n.tr(store.authorized && store.didVerifySchedule ? "按规则应响，但系统尚未登记" : "按规则应响，但系统排程尚未核验"))
+    }
+
     private var monthGrid: some View {
         VStack(spacing: 12) {
             HStack {
@@ -142,9 +159,9 @@ struct HolidayCalendarView: View {
     }
 
     private func dayCell(_ day: Date) -> some View {
-        let result = store.engine.decision(on: day, alarm: template, overrides: store.overrides)
+        let result = store.engine.decision(on: day, alarm: template, overrides: store.overrides(for: template), vacation: store.vacation)
         let isSelected = calendar.isDate(day, inSameDayAs: selected)
-        let manual = store.overrides[store.engine.key(for: day)] != nil
+        let manual = store.overrides(for: template)[store.engine.key(for: day)] != nil
         let registered = store.authorized && store.didVerifySchedule && store.futureScheduled.contains {
             calendar.isDate($0.date, inSameDayAs: day) && (alarmID == nil || $0.alarmID == alarmID)
         }
@@ -153,8 +170,8 @@ struct HolidayCalendarView: View {
         let records = store.engine.datasets.filter { template.regions.contains($0.region) && $0.year == calendar.component(.year, from: day) }.flatMap(\.days)
         let holiday = records.first { $0.date == key && $0.isOffDay }
         let makeup = records.contains { $0.date == key && !$0.isOffDay }
-        let showBadge = alarmID == nil || manual || (template.oneTimeDate == nil && template.skipsHolidays && (holiday != nil || makeup))
-        let expected = alarmID != nil && template.isEnabled && result.isWorkday &&
+        let showBadge = store.vacation?.pauses(template.id, on: key) == true || alarmID == nil || manual || (template.oneTimeDate == nil && template.skipsHolidays && (holiday != nil || makeup))
+        let expected = alarmID != nil && template.isEnabled && store.vacation?.pauses(template.id, on: key) != true && store.engine.shouldRing(template, decision: result) &&
             (calendar.date(bySettingHour: template.hour, minute: template.minute, second: 0, of: day) ?? .distantPast) > .now
         let pending = !result.hasCoverage || (expected && !registered && !showBadge)
         let badge = pending ? L10n.tr("待更新") : showBadge ? L10n.tr(result.isWorkday ? "班" : "休") : ""
