@@ -50,6 +50,20 @@ nonisolated enum HolidayUpdates {
         case .hk: source = "https://www.gov.hk/en/about/abouthk/holiday/\(year).htm"
         default: source = "https://date.nager.at/api/v3/PublicHolidays/\(year)/\(region.rawValue)"
         }
+        if region == .cn {
+            let fallback = "https://cdn.jsdelivr.net/gh/NateScarlet/holiday-cn@master/\(year).json"
+            for candidate in [source, fallback] {
+                try Task.checkCancellation()
+                if let datasets = try? await fetch(year: year, region: region, source: candidate), !datasets.isEmpty {
+                    return datasets
+                }
+            }
+            return []
+        }
+        return try await fetch(year: year, region: region, source: source)
+    }
+
+    private static func fetch(year: Int, region: HolidayRegion, source: String) async throws -> [HolidayDataset] {
         let request = URLRequest(url: URL(string: source)!, timeoutInterval: 12)
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200, data.count < 1_000_000 else { return [] }
