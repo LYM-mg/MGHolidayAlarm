@@ -7,6 +7,7 @@ struct VacationView: View {
     @State private var end = Date.now
     @State private var selected: Set<UUID> = []
     @State private var attempted = false
+    @State private var isSaving = false
 
     private var plan: VacationPlan {
         VacationPlan(start: store.engine.key(for: start), end: store.engine.key(for: end), alarmIDs: selected)
@@ -53,7 +54,17 @@ struct VacationView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(L10n.tr("关闭")) { dismiss() }.disabled(store.isBusy).accessibilityIdentifier("closeVacation") }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L10n.tr("保存")) { Task { await store.setVacation(plan); attempted = true } }
+                    Button(L10n.tr("保存")) {
+                        guard !isSaving, !store.isBusy, !store.loadFailed else { return }
+                        let pendingPlan = plan
+                        isSaving = true
+                        Task {
+                            defer { isSaving = false }
+                            guard !store.isBusy, !store.loadFailed else { return }
+                            await store.setVacation(pendingPlan)
+                            attempted = true
+                        }
+                    }
                         .accessibilityIdentifier("saveVacation")
                         .disabled(store.isBusy || selected.isEmpty || plan.start > plan.end || plan.end < store.engine.key(for: .now))
                 }
@@ -72,5 +83,6 @@ struct VacationView: View {
                 selected = saved.alarmIDs.intersection(store.alarms.map(\.id))
             }
         }
+        .editorSavingOverlay(isSaving)
     }
 }

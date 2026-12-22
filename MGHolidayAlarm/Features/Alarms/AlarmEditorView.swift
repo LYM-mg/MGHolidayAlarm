@@ -3,6 +3,7 @@ import SwiftUI
 struct AlarmEditorView: View {
     @Bindable var store: AlarmStore
     @State var draft: SmartAlarm
+    @State private var isSaving = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -94,7 +95,16 @@ struct AlarmEditorView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(L10n.tr("取消")) { dismiss() }.accessibilityIdentifier("cancelAlarm") }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(L10n.tr("保存")) { Task { await store.save(draft); if store.errorMessage == nil { dismiss() } } }
+                    Button(L10n.tr("保存")) {
+                        guard !isSaving, !store.isBusy, !store.loadFailed else { return }
+                        isSaving = true
+                        Task {
+                            defer { isSaving = false }
+                            guard !store.isBusy, !store.loadFailed else { return }
+                            await store.save(draft)
+                            if store.errorMessage == nil { dismiss() }
+                        }
+                    }
                         .disabled(store.isBusy || (draft.oneTimeDate == nil && draft.templateID == nil && draft.skipsHolidays && draft.regions.isEmpty) ||
                             (draft.isEnabled && draft.oneTimeDate != nil && store.engine.occurrences(for: draft, after: .now, overrides: [:]).isEmpty))
                         .accessibilityIdentifier("saveAlarm")
@@ -102,11 +112,33 @@ struct AlarmEditorView: View {
             }
             .interactiveDismissDisabled(store.isBusy).disabled(store.isBusy)
         }
+        .editorSavingOverlay(isSaving)
     }
     private func soundPicker(_ title: String, selection: Binding<UUID?>) -> some View {
         Picker(L10n.tr(title), selection: selection) {
             Text(L10n.tr("沿用闹钟铃声")).tag(UUID?.none)
             ForEach(store.ringtones) { Text($0.name).tag(Optional($0.id)) }
         }
+    }
+}
+
+extension View {
+    func editorSavingOverlay(_ isSaving: Bool) -> some View {
+        disabled(isSaving)
+            .accessibilityHidden(isSaving)
+            .interactiveDismissDisabled(isSaving)
+            .overlay {
+                if isSaving {
+                    ZStack {
+                        Color.black.opacity(0.2).ignoresSafeArea()
+                        ProgressView()
+                            .controlSize(.large)
+                            .padding(24)
+                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
+                            .accessibilityLabel(L10n.tr("保存"))
+                            .accessibilityIdentifier("editorSavingProgress")
+                    }
+                }
+            }
     }
 }

@@ -23,7 +23,8 @@ struct WorkTemplatesView: View {
 private struct TemplateEditor: View {
     let store: AlarmStore
     @State var draft: WorkTemplate
-    @State private var saved = false
+    @State private var isSaving = false
+    @State private var saveError: String?
     @State private var overrideDate = Date.now
     @Environment(\.dismiss) private var dismiss
 
@@ -80,7 +81,7 @@ private struct TemplateEditor: View {
                 }
                 Section {
                     Text(store.impactPreview(template: draft)).font(.footnote)
-                    if saved, let summary = store.syncSummary { Text(summary).font(.footnote) }
+                    if let saveError { Text(saveError).foregroundStyle(.red).font(.footnote) }
                 }
             }.navigationTitle(L10n.tr("作息模板"))
                 .disabled(store.isBusy)
@@ -88,11 +89,21 @@ private struct TemplateEditor: View {
                     ToolbarItem(placement: .cancellationAction) { Button(L10n.tr("取消")) { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {
                         Button(L10n.tr("保存")) {
-                            Task { await store.saveTemplate(draft); saved = store.errorMessage == nil }
+                            guard !isSaving, !store.isBusy, !store.loadFailed else { return }
+                            saveError = nil
+                            isSaving = true
+                            Task {
+                                defer { isSaving = false }
+                                guard !store.isBusy, !store.loadFailed else { return }
+                                await store.saveTemplate(draft)
+                                if let error = store.errorMessage { saveError = error }
+                                else { dismiss() }
+                            }
                         }.disabled(store.isBusy || draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || (draft.rule.skipsHolidays && draft.rule.regions.isEmpty))
                     }
                 }
         }
+        .editorSavingOverlay(isSaving)
     }
 
     private func cycleField<T>(_ key: WritableKeyPath<WorkCycle, T>) -> Binding<T> {
