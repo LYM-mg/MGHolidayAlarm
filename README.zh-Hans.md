@@ -55,7 +55,7 @@ CAF 成品保存在 App Group 的 `Sounds` 目录，同时维护应用 `Library/
 
 打包不需要 Apple Developer 账号、证书、描述文件或签名 Secrets。未签名 IPA 不能直接安装到普通 iPhone，也不能提交 TestFlight 或 App Store。默认分支仍须允许 Actions 回写版本。详见[发布配置](Docs/Releasing.md)。
 
-CI 显式加载发布版本来源 `Config/Version.xcconfig`。直接点击 Xcode 构建仍使用现有 target 版本，除非为应用和扩展绑定该基础配置并移除版本覆盖；本地命令行构建须传入 `-xcconfig Config/Version.xcconfig` 才与 CI 一致。下次打标签前先拉取自动递增提交。
+`Config/Version.xcconfig` 是 CI 和本地 Xcode 构建的统一版本来源，主应用与 Widget 的 Debug、Release 均继承此配置。下次打标签前先拉取自动递增提交。
 
 ## 重要限制
 

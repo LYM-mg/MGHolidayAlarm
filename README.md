@@ -55,7 +55,7 @@ On each app open, the app checks for holiday updates for the current year and st
 
 No Apple Developer account, certificate, provisioning profile or signing secret is required for packaging. The unsigned IPA cannot be installed directly on a standard iPhone or submitted to TestFlight/App Store. The Actions bot still needs write access to the default branch. See [release setup](Docs/Releasing.md).
 
-CI explicitly loads `Config/Version.xcconfig`, the release version source. Direct Xcode GUI builds still use existing target version values unless this file is configured as the app/widget base configuration and version overrides are removed. Matching local CLI builds must pass `-xcconfig Config/Version.xcconfig`. Pull the automatic version commit before tagging the next release.
+`Config/Version.xcconfig` is the shared version source for CI and local Xcode builds. The app and widget inherit it in Debug and Release. Pull the automatic version commit before tagging the next release.
 
 ## Important limits
 

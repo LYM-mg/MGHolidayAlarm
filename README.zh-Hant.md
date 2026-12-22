@@ -55,7 +55,7 @@ CAF 成品儲存在 App Group 的 `Sounds` 目錄，同時維護應用 `Library/
 
 封裝不需要 Apple Developer 帳號、憑證、描述檔或簽名 Secrets。未簽名 IPA 無法直接安裝到一般 iPhone，也無法提交 TestFlight 或 App Store。預設分支仍須允許 Actions 回寫版本。詳見[發佈設定](Docs/Releasing.md)。
 
-CI 明確載入發佈版本來源 `Config/Version.xcconfig`。直接點擊 Xcode 建置仍使用既有 target 版本，除非為應用及擴充綁定該基礎設定並移除版本覆寫；本機命令列建置須傳入 `-xcconfig Config/Version.xcconfig` 才與 CI 一致。下次加標籤前先拉取自動遞增提交。
+`Config/Version.xcconfig` 是 CI 與本機 Xcode 建置的統一版本來源，主應用與小工具的 Debug、Release 均繼承此設定。下次加標籤前先拉取自動遞增提交。
 
 ## 重要限制
 

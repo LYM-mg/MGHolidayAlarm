@@ -1,4 +1,3 @@
-// Release version source. CI passes this configuration to both application targets.
-// For local release builds: xcodebuild ... -xcconfig Config/Version.xcconfig
+// Shared by Xcode Debug/Release and CI. Release automation updates the values below.
 MARKETING_VERSION = 1.0.4
 CURRENT_PROJECT_VERSION = 5
