@@ -59,7 +59,7 @@ No Apple Developer account, certificate, provisioning profile or signing secret 
 
 ## Important limits
 
-1. Holiday rules expand into one-shot system alarms, **not an unlimited repeating holiday schedule**. The app scans 180 days for repeating alarms and budgets up to 360 occurrences, prioritizing each enabled alarm’s next occurrence. Up to 8 alarms can be saved. Open the app before each queue runs out. Background execution and replenishment after force quit are not guaranteed.
+1. Holiday rules expand into one-shot system alarms, **not an unlimited repeating holiday schedule**. The app scans 180 days for repeating alarms and budgets up to 360 occurrences, prioritizing each enabled alarm’s next occurrence. **Free: up to 2 alarms. Pro Preview: up to 8 alarms.** Pro Preview is a free toggle in Settings; switching back to Free does not remove existing alarms. Open the app before each queue runs out. Background execution and replenishment after force quit are not guaranteed.
 2. Widgets show last-confirmed information; the system controls refresh timing. They cannot replenish alarms. Time-zone changes, missing years, stale snapshots and exhausted queues require opening the app. Live Activities appear during snooze, not continuously for days before an alarm.
 3. Missing holiday years are not guessed. Hong Kong general holidays differ from statutory holidays; US state-specific differences and all of Europe are not covered. Follow official announcements and employer rules.
 4. Fixed dates do not automatically reinterpret travel time zones. Open the app after date/time-zone/DST changes. Partial scheduling failures must be checked and resynced; an enabled toggle is not proof of successful scheduling.
