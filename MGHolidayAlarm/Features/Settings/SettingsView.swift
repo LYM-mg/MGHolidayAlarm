@@ -5,6 +5,9 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @AppStorage(L10n.languageKey, store: L10n.preferences) private var language = "zh-Hans"
     @AppStorage(AppAppearance.storageKey) private var appearance = "system"
+    @State private var isSyncingAlarms = false
+    @State private var showingSyncResult = false
+    @State private var syncResult = ""
 
     private func sourcePage(region: HolidayRegion, year: Int) -> URL? {
         switch region {
@@ -52,7 +55,8 @@ struct SettingsView: View {
                 }
                 Section(L10n.tr("系统闹钟")) {
                     Label(L10n.tr(store.authorized ? "已获得闹钟权限" : "未获得闹钟权限"), systemImage: store.authorized ? "checkmark.shield.fill" : "exclamationmark.shield")
-                    Button(L10n.tr("授权并同步")) { Task { await store.refresh(requestPermission: true) } }.disabled(store.isBusy)
+                    Button(L10n.tr("授权并同步")) { authorizeAndSync() }
+                        .disabled(isSyncingAlarms || store.isBusy || store.loadFailed)
                     Button(L10n.tr("打开系统设置")) { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
                     Text(L10n.tr("已登记的系统闹钟由 AlarmKit 管理，不依赖应用后台保活。滚动排程的补充需要重新打开应用，系统后台刷新不能保证执行。"))
                         .font(.footnote).foregroundStyle(.secondary)
@@ -98,6 +102,29 @@ struct SettingsView: View {
                         .font(.caption)
                 }
             }.navigationTitle(L10n.tr("设置"))
+        }
+        .editorSavingOverlay(isSyncingAlarms, label: "授权并同步", identifier: "settingsAlarmSyncProgress")
+        .alert(L10n.tr("同步完成"), isPresented: $showingSyncResult) {
+            Button(L10n.tr("确定"), role: .cancel) { }
+        } message: {
+            Text(syncResult)
+        }
+    }
+
+    private func authorizeAndSync() {
+        guard !isSyncingAlarms, !store.isBusy, !store.loadFailed else { return }
+        isSyncingAlarms = true
+        Task {
+            defer { isSyncingAlarms = false }
+            guard !store.isBusy, !store.loadFailed else { return }
+            await store.refresh(requestPermission: true)
+            // Errors are presented by ContentView's shared alert.
+            guard store.didVerifySchedule, store.errorMessage == nil else { return }
+            syncResult = store.syncSummary ?? L10n.format("alarm.queued", store.futureScheduled.count)
+            if store.reachedSystemAlarmLimit {
+                syncResult += "\n" + L10n.tr("已达到系统闹钟容量，部分日期尚未排程。")
+            }
+            showingSyncResult = true
         }
     }
 }

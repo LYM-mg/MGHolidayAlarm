@@ -123,7 +123,7 @@ struct AlarmEditorView: View {
 }
 
 extension View {
-    func editorSavingOverlay(_ isSaving: Bool) -> some View {
+    func editorSavingOverlay(_ isSaving: Bool, label: String = "保存", identifier: String = "editorSavingProgress") -> some View {
         disabled(isSaving)
             .accessibilityHidden(isSaving)
             .interactiveDismissDisabled(isSaving)
@@ -135,8 +135,8 @@ extension View {
                             .controlSize(.large)
                             .padding(24)
                             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
-                            .accessibilityLabel(L10n.tr("保存"))
-                            .accessibilityIdentifier("editorSavingProgress")
+                            .accessibilityLabel(L10n.tr(label))
+                            .accessibilityIdentifier(identifier)
                     }
                 }
             }

@@ -26,6 +26,7 @@ private struct SavedState: Codable {
     var overrides: [String: DayOverride] = [:]
     var ringtones: [Ringtone] = []
     var scheduled: [ScheduledOccurrence] = []
+    var pendingCancellation: Set<UUID>?
     var vacation: VacationPlan?
 }
 
@@ -33,6 +34,24 @@ enum AlarmAppError: LocalizedError {
     case message(String)
     var errorDescription: String? {
         switch self { case .message(let text): text }
+    }
+}
+
+@MainActor
+struct AlarmScheduling {
+    var authorization: () -> AlarmManager.AuthorizationState
+    var requestAuthorization: () async throws -> Void
+    var inventory: () throws -> [UUID: Bool]
+    var cancel: (UUID) throws -> Void
+    var schedule: (UUID, AlarmManager.AlarmConfiguration<AlarmDetails>) async throws -> Void
+
+    static var system: Self {
+        let manager = AlarmManager.shared
+        return Self(authorization: { manager.authorizationState },
+                    requestAuthorization: { _ = try await manager.requestAuthorization() },
+                    inventory: { Dictionary(uniqueKeysWithValues: try manager.alarms.map { ($0.id, $0.state != .scheduled) }) },
+                    cancel: { try manager.cancel(id: $0) },
+                    schedule: { _ = try await manager.schedule(id: $0, configuration: $1) })
     }
 }
 
@@ -54,6 +73,9 @@ final class AlarmStore {
     private(set) var previewPaused = false
     private let manager = AlarmManager.shared
     private let fileURL: URL
+    private let scheduler: AlarmScheduling
+    private let writeState: (Data, URL) throws -> Void
+    private let publishesWidget: Bool
     private var handledActionIDs: Set<UUID> = []
     private var updatingHolidays = false
     private var cachedHolidays: [HolidayDataset] = []
@@ -142,15 +164,26 @@ final class AlarmStore {
     var overrides: [String: DayOverride] { state.overrides }
     var ringtones: [Ringtone] { state.ringtones }
     var scheduled: [ScheduledOccurrence] { state.scheduled.sorted { $0.date < $1.date } }
-    var futureScheduled: [ScheduledOccurrence] { scheduled.filter { $0.date > .now } }
+    var pendingCancellationCount: Int { state.pendingCancellation?.count ?? 0 }
+    var hasUnconfirmedCancellation: Bool {
+        pendingCancellationCount > 0 || (!didVerifySchedule && !state.scheduled.isEmpty)
+    }
+    var futureScheduled: [ScheduledOccurrence] {
+        scheduled.filter { $0.date > .now && state.pendingCancellation?.contains($0.id) != true }
+    }
 
     func confirmedSchedule(for alarmID: UUID) -> [ScheduledOccurrence] {
         guard authorized, didVerifySchedule else { return [] }
         return futureScheduled.filter { $0.alarmID == alarmID }
     }
 
-    init() {
-        fileURL = URL.applicationSupportDirectory.appending(path: "holiday-alarm.json")
+    init(fileURL: URL = URL.applicationSupportDirectory.appending(path: "holiday-alarm.json"),
+         scheduler: AlarmScheduling? = nil,
+         writeState: @escaping (Data, URL) throws -> Void = { try $0.write(to: $1, options: .atomic) }) {
+        self.fileURL = fileURL
+        self.scheduler = scheduler ?? .system
+        self.writeState = writeState
+        publishesWidget = scheduler == nil
         do {
             engine = try HolidayEngine.bundled()
             if let data = try? Data(contentsOf: HolidayUpdates.cache),
@@ -165,7 +198,7 @@ final class AlarmStore {
             loadFailed = true
             errorMessage = L10n.format("error.load", error.localizedDescription)
         }
-        authorized = manager.authorizationState == .authorized
+        authorized = self.scheduler.authorization() == .authorized
         widgetRegion = HolidayRegion(rawValue: UserDefaults.standard.string(forKey: "widgetHolidayRegion") ?? "CN") ?? .cn
         handledActionIDs = WidgetShared.read()?.handledActionIDs ?? []
         if loadFailed { publishWidgetSnapshot() }
@@ -178,6 +211,7 @@ final class AlarmStore {
     }
 
     private func publishWidgetSnapshot() {
+        guard publishesWidget else { return }
         let outlook = engine.holidayOutlook(region: widgetRegion, from: .now)
         let snapshot = WidgetSnapshot(updatedAt: .now, timeZoneID: TimeZone.current.identifier,
             authorized: authorized, verified: didVerifySchedule && !loadFailed,
@@ -205,7 +239,7 @@ final class AlarmStore {
     private func persist() throws {
         guard !loadFailed else { throw AlarmAppError.message(L10n.tr("数据读取失败，请先备份并修复本地数据。")) }
         try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(state).write(to: fileURL, options: .atomic)
+        try writeState(JSONEncoder().encode(state), fileURL)
     }
 
     func save(_ alarm: SmartAlarm) async {
@@ -288,19 +322,19 @@ final class AlarmStore {
         syncSummary = nil
         scheduleFailures = [:]
         reachedSystemAlarmLimit = false
-        if manager.authorizationState == .notDetermined, requestPermission {
-            _ = try await manager.requestAuthorization()
+        if scheduler.authorization() == .notDetermined, requestPermission {
+            try await scheduler.requestAuthorization()
         }
-        authorized = manager.authorizationState == .authorized
+        authorized = scheduler.authorization() == .authorized
         guard authorized else {
             if requestPermission { throw AlarmAppError.message(L10n.tr("尚未获得闹钟权限，请在系统设置中允许本应用使用闹钟。")) }
             return
         }
         let now = Date.now
         let observedActions = WidgetShared.actions()
-        let actual = try manager.alarms
-        let actualIDs = Set(actual.map(\.id))
-        let activeIDs = Set(actual.filter { $0.state != .scheduled }.map(\.id))
+        let actual = try scheduler.inventory()
+        let actualIDs = Set(actual.keys)
+        let activeIDs = Set(actual.filter { $0.value }.keys).subtracting(state.pendingCancellation ?? [])
         let mirrored = WidgetShared.read()
         for index in state.scheduled.indices {
             let id = state.scheduled[index].id
@@ -314,7 +348,7 @@ final class AlarmStore {
                 state.scheduled[index].date = date
             }
         }
-        state.scheduled.removeAll { !actualIDs.contains($0.id) || ($0.date <= now && !activeIDs.contains($0.id)) }
+        state.scheduled.removeAll { !actualIDs.contains($0.id) }
         let enabled = alarms.filter(\.isEnabled)
         // Allocate first occurrences before second occurrences, without reserving unused slots.
         let enabledIDs = Set(enabled.map(\.id))
@@ -332,30 +366,41 @@ final class AlarmStore {
             return $0.alarm.id.uuidString < $1.alarm.id.uuidString
         }.prefix(max(0, HolidayEngine.schedulingBudget - activeCount)).map { ($0.alarm, $0.date, $0.fingerprint) }
         let keep = state.scheduled.filter { entry in
-            (activeIDs.contains(entry.id) && enabled.contains { $0.id == entry.alarmID }) ||
+            guard state.pendingCancellation?.contains(entry.id) != true else { return false }
+            return (activeIDs.contains(entry.id) && enabledIDs.contains(entry.alarmID)) ||
                 desired.contains { $0.0.id == entry.alarmID && $0.1 == entry.date && $0.2 == entry.fingerprint }
         }
         let keepIDs = Set(keep.map(\.id))
         // AlarmManager exposes only this app's alarms. Remove stale and crash-orphaned entries.
         var blocked = Set<UUID>()
-        var cancellationFailures = 0
-        for id in actualIDs.subtracting(keepIDs) {
+        var orphanBlocked = false
+        let toCancel = actualIDs.subtracting(keepIDs)
+        if !toCancel.isEmpty {
+            state.pendingCancellation = toCancel
+            try persist()
+        } else {
+            state.pendingCancellation = nil
+        }
+        for id in toCancel {
             do {
-                try manager.cancel(id: id)
+                try scheduler.cancel(id)
                 state.scheduled.removeAll { $0.id == id }
+                state.pendingCancellation?.remove(id)
             } catch {
-                cancellationFailures += 1
                 if let stale = state.scheduled.first(where: { $0.id == id }) {
                     blocked.insert(stale.alarmID)
                     scheduleFailures[stale.alarmID, default: [:]][stale.date] = L10n.tr("旧提醒未能取消")
+                } else {
+                    orphanBlocked = true
                 }
             }
         }
         try persist()
         for (alarm, date, fingerprint) in desired {
-            if state.scheduled.contains(where: { $0.alarmID == alarm.id && $0.date == date && $0.fingerprint == fingerprint }) { continue }
-            if blocked.contains(alarm.id) || reachedSystemAlarmLimit {
-                scheduleFailures[alarm.id, default: [:]][date] = L10n.tr(blocked.contains(alarm.id) ? "旧提醒未能取消" : "系统容量已满")
+            if futureScheduled.contains(where: { $0.alarmID == alarm.id && $0.date == date && $0.fingerprint == fingerprint }) { continue }
+            let cancellationBlocked = orphanBlocked || blocked.contains(alarm.id)
+            if cancellationBlocked || reachedSystemAlarmLimit {
+                scheduleFailures[alarm.id, default: [:]][date] = L10n.tr(cancellationBlocked ? "旧提醒未能取消" : "系统容量已满")
                 continue
             }
             let entry = ScheduledOccurrence(id: UUID(), alarmID: alarm.id, date: date, fingerprint: fingerprint)
@@ -376,26 +421,35 @@ final class AlarmStore {
                 schedule: .fixed(date), attributes: attributes,
                 secondaryIntent: TrackHolidaySnoozeIntent(alarmID: entry.id, label: alarm.label, minutes: alarm.effectiveSnoozeMinutes),
                 sound: ringtone.map { .named($0.filename) } ?? .default)
+            // Write the system ID before the side effect; an inventory read resolves interrupted writes.
+            state.scheduled.append(entry)
+            do { try persist() } catch {
+                state.scheduled.removeAll { $0.id == entry.id }
+                throw error
+            }
             do {
                 if let ringtone { _ = try AudioProcessor.ensureAvailable(ringtone.filename) }
-                _ = try await manager.schedule(id: entry.id, configuration: configuration)
+                try await scheduler.schedule(entry.id, configuration)
             } catch AlarmManager.AlarmError.maximumLimitReached {
+                state.scheduled.removeAll { $0.id == entry.id }
                 reachedSystemAlarmLimit = true
                 scheduleFailures[alarm.id, default: [:]][date] = L10n.tr("系统容量已满")
                 continue
             } catch {
+                // An ambiguous failure must not discard the write-ahead mapping.
+                if try scheduler.inventory()[entry.id] != nil { continue }
+                state.scheduled.removeAll { $0.id == entry.id }
                 scheduleFailures[alarm.id, default: [:]][date] = error.localizedDescription
                 continue
             }
-            state.scheduled.append(entry)
-            try persist()
         }
+        try persist()
         handledActionIDs = Set(observedActions.map(\.id))
         didVerifySchedule = true
         let registered = desired.filter { alarm, date, fingerprint in
-            state.scheduled.contains { $0.alarmID == alarm.id && $0.date == date && $0.fingerprint == fingerprint }
+            futureScheduled.contains { $0.alarmID == alarm.id && $0.date == date && $0.fingerprint == fingerprint }
         }.count
-        syncSummary = L10n.format("schedule.result", registered, desired.count - registered, cancellationFailures)
+        syncSummary = L10n.format("schedule.result", registered, candidates.count - registered, pendingCancellationCount)
     }
 
     static var soundsDirectory: URL { URL.libraryDirectory.appending(path: "Sounds", directoryHint: .isDirectory) }

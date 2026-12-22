@@ -6,11 +6,107 @@
 //
 
 import Foundation
+import AlarmKit
 import Testing
 @testable import MGHolidayAlarm
 
 @MainActor
 struct MGHolidayAlarmTests {
+    @MainActor private final class FakeScheduler {
+        var inventory: [UUID: Bool] = [:]
+        var denied = false
+        var full = false
+        var blocked: Set<UUID> = []
+        var registrations = 0
+
+        var adapter: AlarmScheduling {
+            AlarmScheduling(authorization: { self.denied ? .denied : .authorized }, requestAuthorization: {},
+                            inventory: { self.inventory }, cancel: { id in
+                if self.blocked.contains(id) { throw CocoaError(.userCancelled) }
+                self.inventory.removeValue(forKey: id)
+            }, schedule: { id, _ in
+                if self.full { throw AlarmManager.AlarmError.maximumLimitReached }
+                self.inventory[id] = false
+                self.registrations += 1
+            })
+        }
+    }
+
+    private func upcomingAlarm() -> SmartAlarm {
+        var alarm = SmartAlarm()
+        alarm.oneTimeDate = Date.now.addingTimeInterval(86_400)
+        alarm.isEnabled = true
+        return alarm
+    }
+
+    @Test func cancellationFailureSurvivesRestartWithoutDisturbingOtherAlarm() async throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let fake = FakeScheduler()
+        let store = AlarmStore(fileURL: url, scheduler: fake.adapter)
+        let first = upcomingAlarm(), second = upcomingAlarm()
+        await store.save(first)
+        await store.save(second)
+        let stale = try #require(store.confirmedSchedule(for: first.id).first?.id)
+        let unaffected = try #require(store.confirmedSchedule(for: second.id).first?.id)
+        fake.blocked.insert(stale)
+        await store.delete(first)
+        let reopened = AlarmStore(fileURL: url, scheduler: fake.adapter)
+        #expect(reopened.pendingCancellationCount == 1)
+        await reopened.refresh()
+        #expect(reopened.pendingCancellationCount == 1)
+        #expect(reopened.confirmedSchedule(for: second.id).first?.id == unaffected)
+        fake.blocked.remove(stale)
+        await reopened.refresh()
+        #expect(reopened.pendingCancellationCount == 0)
+        #expect(fake.inventory[stale] == nil)
+        #expect(fake.registrations == 2)
+    }
+
+    @Test func deniedCapacityAndOrphanPreventUnverifiedRegistration() async {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let fake = FakeScheduler()
+        fake.denied = true
+        let store = AlarmStore(fileURL: url, scheduler: fake.adapter)
+        let alarm = upcomingAlarm()
+        await store.save(alarm)
+        #expect(!store.didVerifySchedule)
+        #expect(fake.registrations == 0)
+        fake.denied = false
+        fake.full = true
+        await store.refresh(requestPermission: true)
+        #expect(store.reachedSystemAlarmLimit)
+        #expect(store.confirmedSchedule(for: alarm.id).isEmpty)
+        let orphan = UUID()
+        fake.full = false
+        fake.inventory[orphan] = false
+        fake.blocked.insert(orphan)
+        await store.refresh()
+        #expect(store.pendingCancellationCount == 1)
+        #expect(fake.registrations == 0)
+        fake.blocked.remove(orphan)
+        await store.refresh()
+        #expect(fake.registrations == 1)
+    }
+
+    @Test func registeredIDIsRecoveredAfterFinalWriteFails() async throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let fake = FakeScheduler()
+        let store = AlarmStore(fileURL: url, scheduler: fake.adapter, writeState: { data, url in
+            if fake.registrations > 0 { throw CocoaError(.fileWriteUnknown) }
+            try data.write(to: url, options: .atomic)
+        })
+        let alarm = upcomingAlarm()
+        await store.save(alarm)
+        #expect(!store.didVerifySchedule)
+        let registeredID = try #require(fake.inventory.keys.first)
+        let reopened = AlarmStore(fileURL: url, scheduler: fake.adapter)
+        await reopened.refresh()
+        #expect(reopened.confirmedSchedule(for: alarm.id).first?.id == registeredID)
+        #expect(fake.registrations == 1)
+    }
     private var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "Asia/Shanghai")!

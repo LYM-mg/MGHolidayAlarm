@@ -17,6 +17,9 @@ Pro 体验|Pro 體驗|Preview Pro
 设置新增免费版与 Pro 体验切换，不收费且保留现有数据。|設定新增免費版與 Pro 體驗切換，不收費且保留現有資料。|Switch between Free and Pro previews in Settings, without payment or loss of existing data.
 暂无预计响铃|暫無預計響鈴|No expected alarm
 旧提醒未能取消|舊提醒未能取消|Could not cancel the previous reminder
+系统取消尚未确认，原提醒仍可能响铃。|系統取消尚未確認，原提醒仍可能響鈴。|Cancellation is not confirmed. Previous alarms may still ring.
+超出本次预排预算|超出本次預排預算|Outside the scheduling budget
+180 天和 360 次是应用预排预算，不是系统保证。请定期打开应用补排。|180 天和 360 次是應用程式的預排預算，不是系統保證。請定期開啟應用程式補排。|180 days and 360 reminders are app scheduling limits, not system guarantees. Open the app regularly to replenish reminders.
 系统容量已满|系統容量已滿|System capacity reached
 闹钟列表显示下一次已登记提醒和最近的排程缺口。|鬧鐘列表顯示下一次已登記提醒和最近的排程缺口。|The alarm list shows the next registered reminder and the nearest schedule gap.
 同步保留未变更的提醒，并报告部分失败。|同步保留未變更的提醒，並回報部分失敗。|Sync preserves unchanged reminders and reports partial failures.

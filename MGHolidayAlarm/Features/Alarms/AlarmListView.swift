@@ -5,6 +5,7 @@ struct AlarmListView: View {
     @State private var editing: SmartAlarm?
     @State private var showingVacation = false
     @State private var syncResult = false
+    @State private var isManuallySyncing = false
 
     private func repeatSummary(_ alarm: SmartAlarm) -> String {
         if let date = alarm.oneTimeDate {
@@ -46,7 +47,18 @@ struct AlarmListView: View {
                     if store.alarms.isEmpty {
                         ContentUnavailableView(L10n.tr("还没有闹钟"), systemImage: "alarm", description: Text(L10n.tr("点右上角 +，设置属于你的工作日清晨")))
                     }
+                    if store.hasUnconfirmedCancellation {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label(L10n.tr("系统取消尚未确认，原提醒仍可能响铃。"), systemImage: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.red)
+                            syncButton
+                        }
+                    }
                     ForEach(store.alarms) { alarm in
+                        let confirmed = store.confirmedSchedule(for: alarm.id)
+                        let confirmedDates = Set(confirmed.map(\.date))
+                        let missing = alarm.isEnabled ? store.expectedDates(for: alarm).first { !confirmedDates.contains($0) } : nil
+                        VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Button { editing = alarm } label: {
                                 VStack(alignment: .leading, spacing: 6) {
@@ -57,14 +69,12 @@ struct AlarmListView: View {
                                     if !alarm.isEnabled {
                                         Text(L10n.tr("已关闭")).font(.caption).foregroundStyle(.secondary)
                                     } else {
-                                        let confirmed = store.confirmedSchedule(for: alarm.id)
                                         if let next = confirmed.first {
                                             Text(L10n.format("schedule.next", next.date.formatted(.dateTime.weekday().hour().minute().locale(L10n.locale))))
                                                 .font(.subheadline).foregroundStyle(.orange)
                                         }
-                                        if let expected = store.expectedDates(for: alarm).first,
-                                           !confirmed.contains(where: { $0.date == expected }) || store.scheduleFailures[alarm.id]?[expected] != nil {
-                                            let reason = store.scheduleFailures[alarm.id]?[expected] ?? L10n.tr(!store.authorized ? "未获得闹钟权限" : store.didVerifySchedule ? "暂无已登记提醒" : "系统排程尚未核验")
+                                        if let expected = missing {
+                                            let reason = store.scheduleFailures[alarm.id]?[expected] ?? L10n.tr(!store.authorized ? "未获得闹钟权限" : !store.didVerifySchedule ? "系统排程尚未核验" : "超出本次预排预算")
                                             Text(L10n.format("schedule.missing", expected.formatted(.dateTime.month().day().weekday().hour().minute().locale(L10n.locale)), reason))
                                                 .font(.caption).foregroundStyle(.red)
                                         } else if confirmed.isEmpty {
@@ -79,13 +89,15 @@ struct AlarmListView: View {
                             }.buttonStyle(.plain)
                             Toggle(L10n.tr("启用闹钟"), isOn: Binding(get: { alarm.isEnabled }, set: { _ in Task { await store.toggle(alarm) } }))
                                 .labelsHidden().accessibilityLabel(L10n.format("alarm.enable", alarm.timeText))
+                        }
+                            if missing != nil { syncButton }
                         }.padding(.vertical, 6)
                         .swipeActions { Button(L10n.tr("删除"), role: .destructive) { Task { await store.delete(alarm) } } }
                     }
                 }
                 Section {
                     Label(L10n.tr("离线规则 · 系统级提醒"), systemImage: "checkmark.shield")
-                    Text(L10n.tr("重复闹钟预排未来 180 天，全应用最多 360 次，优先保留每个闹钟的下一次响铃。请定期打开应用补充。"))
+                    Text(L10n.tr("180 天和 360 次是应用预排预算，不是系统保证。请定期打开应用补排。"))
                         .font(.footnote).foregroundStyle(.secondary)
                     if store.reachedSystemAlarmLimit {
                         Text(L10n.tr("已达到系统闹钟容量，部分日期尚未排程。"))
@@ -95,12 +107,7 @@ struct AlarmListView: View {
                         Text(L10n.format("alarm.last", last.date.formatted(.dateTime.year().month().day().hour().minute().locale(L10n.locale)))).font(.footnote)
                     }
                     if let summary = store.syncSummary { Text(summary).font(.footnote) }
-                    Button(L10n.tr("重新同步系统闹钟")) {
-                        Task {
-                            await store.refresh(requestPermission: true)
-                            syncResult = store.didVerifySchedule && store.errorMessage == nil
-                        }
-                    }
+                    syncButton
                 }
             }
             .navigationTitle(L10n.tr("假日闹钟"))
@@ -119,9 +126,10 @@ struct AlarmListView: View {
                     }
                         .accessibilityIdentifier("addAlarm")
                 }
-                if store.isBusy { ToolbarItem(placement: .topBarLeading) { ProgressView() } }
+                if store.isBusy && !isManuallySyncing { ToolbarItem(placement: .topBarLeading) { ProgressView() } }
             }
             .disabled(store.isBusy || store.loadFailed)
+            .editorSavingOverlay(isManuallySyncing, label: "重新同步系统闹钟", identifier: "alarmSyncProgress")
             .sheet(isPresented: $showingVacation) { VacationView(store: store) }
             .sheet(item: $editing) { AlarmEditorView(store: store, draft: $0) }
             .alert(L10n.tr("同步完成"), isPresented: $syncResult) {
@@ -130,5 +138,18 @@ struct AlarmListView: View {
                 Text((store.syncSummary ?? L10n.format("alarm.queued", store.futureScheduled.count)) + (store.reachedSystemAlarmLimit ? "\n" + L10n.tr("已达到系统闹钟容量，部分日期尚未排程。") : ""))
             }
         }
+    }
+
+    private var syncButton: some View {
+        Button(L10n.tr("重新同步系统闹钟")) {
+            guard !isManuallySyncing, !store.isBusy, !store.loadFailed else { return }
+            isManuallySyncing = true
+            Task {
+                defer { isManuallySyncing = false }
+                guard !store.isBusy, !store.loadFailed else { return }
+                await store.refresh(requestPermission: true)
+                syncResult = store.didVerifySchedule && store.errorMessage == nil
+            }
+        }.buttonStyle(.borderless)
     }
 }
