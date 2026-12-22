@@ -6,6 +6,11 @@ private struct ReleaseEntry: Identifiable {
     var highlights: [String]
 
     static let history = [
+        ReleaseEntry(id: "1.0.5", released: false, highlights: [
+            "缺少年度假期安排时，日历仍显示中国大陆、香港、美国、德国及巴伐利亚州的常见节日名称。",
+            "月历只提示一次缺少年度假期安排；应响但未登记的提醒单独标为未排程。",
+            "节日名称仅供显示，不推断连休、补假或补班，也不改变闹钟排程。"
+        ]),
         ReleaseEntry(id: "1.0.4", released: false, highlights: [
             "设置新增免费版与 Pro 体验切换，不收费且保留现有数据。",
             "免费版最多新建 2 个闹钟，Pro 体验最多 8 个，并显示皇冠徽章。",

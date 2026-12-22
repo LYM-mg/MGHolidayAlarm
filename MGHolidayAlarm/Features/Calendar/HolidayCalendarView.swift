@@ -136,6 +136,10 @@ struct HolidayCalendarView: View {
                 Button("下个月", systemImage: "chevron.right") { moveMonth(1) }.labelStyle(.iconOnly)
                     .accessibilityIdentifier("nextMonth")
             }.padding(.vertical, 8)
+            if !uncoveredRegions(in: month).isEmpty {
+                Text(L10n.tr("无该年度假期安排") + " · " + uncoveredRegions(in: month).map(\.title).joined(separator: " / "))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             HStack {
                 ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) { day in
                     Text(L10n.displayCalendar.veryShortStandaloneWeekdaySymbols[day - 1]).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
@@ -173,11 +177,12 @@ struct HolidayCalendarView: View {
         let showBadge = store.vacation?.pauses(template.id, on: key) == true || alarmID == nil || manual || (template.oneTimeDate == nil && template.skipsHolidays && (holiday != nil || makeup))
         let expected = alarmID != nil && template.isEnabled && store.vacation?.pauses(template.id, on: key) != true && store.engine.shouldRing(template, decision: result) &&
             (calendar.date(bySettingHour: template.hour, minute: template.minute, second: 0, of: day) ?? .distantPast) > .now
-        let pending = !result.hasCoverage || (expected && !registered && !showBadge)
-        let badge = pending ? L10n.tr("待更新") : showBadge ? L10n.tr(result.isWorkday ? "班" : "休") : ""
+        let pending = result.hasCoverage && expected && !registered && !showBadge
+        let badge = pending ? L10n.tr("未排程") : showBadge && (result.hasCoverage || manual) ? L10n.tr(result.isWorkday ? "班" : "休") : ""
         let term = Self.solarTerms[key]
-        let subtitle = holiday.map { L10n.tr($0.name) } ?? term.map { L10n.tr($0) } ?? lunarLabel(day)
-        let subtitleColor: Color = holiday != nil ? .red : term != nil ? .green : .secondary
+        let holidayName = holiday?.name ?? fixedFestival(on: day)
+        let subtitle = holidayName.map { L10n.tr($0) } ?? term.map { L10n.tr($0) } ?? lunarLabel(day)
+        let subtitleColor: Color = holidayName != nil ? .red : term != nil ? .green : .secondary
         return Button { selected = day } label: {
             VStack(spacing: 3) {
                 HStack(spacing: 2) {
@@ -185,7 +190,7 @@ struct HolidayCalendarView: View {
                     if manual { Image(systemName: "pencil.circle.fill").font(.system(size: 8)) }
                 }
                 Text(subtitle).font(.system(size: 9)).multilineTextAlignment(.center)
-                    .lineLimit(holiday != nil || term != nil ? 3 : 1)
+                    .lineLimit(holidayName != nil || term != nil ? 3 : 1)
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(isSelected ? Color.white.opacity(0.85) : subtitleColor)
                 Circle().fill(registered ? Color.orange : .clear).frame(width: 4, height: 4)
@@ -207,6 +212,63 @@ struct HolidayCalendarView: View {
         .accessibilityLabel([day.formatted(.dateTime.month().day().locale(L10n.locale)), badge, subtitle, result.reason,
             manual ? L10n.tr("手动覆盖") : "", registered ? L10n.tr("已有系统闹钟") : ""].filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func uncoveredRegions(in date: Date) -> [HolidayRegion] {
+        let year = calendar.component(.year, from: date)
+        return HolidayRegion.allCases.filter { region in
+            template.regions.contains(region) && !store.engine.datasets.contains { $0.region == region && $0.year == year }
+        }
+    }
+
+    // Display labels only; never used to determine workdays or schedule alarms.
+    private func fixedFestival(on date: Date) -> String? {
+        let components = calendar.dateComponents([.month, .day, .weekday, .weekdayOrdinal], from: date)
+        var lunar = Calendar(identifier: .chinese)
+        lunar.timeZone = calendar.timeZone
+        let lunarParts = lunar.dateComponents([.month, .day], from: date)
+        let term = Self.solarTerms[store.engine.key(for: date)]
+        for region in uncoveredRegions(in: date) {
+            switch (region, components.month, components.day) {
+            case (_, 1, 1): return "元旦"
+            case (.cn, 5, 1), (.hk, 5, 1), (.germany, 5, 1), (.bavaria, 5, 1): return "劳动节"
+            case (.cn, 10, 1): return "国庆节"
+            case (.hk, 10, 1): return "国庆日"
+            case (.hk, 7, 1): return "香港特别行政区成立纪念日"
+            case (.us, 6, 19): return "Juneteenth National Independence Day"
+            case (.us, 7, 4): return "Independence Day"
+            case (.us, 11, 11): return "Veterans Day"
+            case (.germany, 10, 3), (.bavaria, 10, 3): return "German Unity Day"
+            case (.bavaria, 1, 6): return "Epiphany"
+            case (.bavaria, 11, 1): return "All Saints' Day"
+            case (.hk, 12, 25), (.us, 12, 25), (.germany, 12, 25), (.bavaria, 12, 25): return "圣诞节"
+            case (.germany, 12, 26), (.bavaria, 12, 26): return "St. Stephen's Day"
+            default: break
+            }
+            if region == .cn || region == .hk {
+                if term == "清明" { return "清明节" }
+                if lunarParts.isLeapMonth != true {
+                    switch (lunarParts.month, lunarParts.day) {
+                    case (1, 1): return region == .cn ? "春节" : "农历年初一"
+                    case (5, 5): return "端午节"
+                    case (8, 15): return "中秋节"
+                    default: break
+                    }
+                }
+            }
+            if region == .us {
+                switch (components.month, components.weekday, components.weekdayOrdinal) {
+                case (1, 2, 3): return "Martin Luther King, Jr. Day"
+                case (2, 2, 3): return "Washington's Birthday"
+                case (5, 2, _) where (components.day ?? 0) >= 25: return "Memorial Day"
+                case (9, 2, 1): return "Labor Day"
+                case (10, 2, 2): return "Columbus Day"
+                case (11, 5, 4): return "Thanksgiving Day"
+                default: break
+                }
+            }
+        }
+        return nil
     }
 
     private func lunarLabel(_ date: Date) -> String {

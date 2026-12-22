@@ -162,6 +162,29 @@
         }
       }
     },
+    "Columbus Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Columbus Day"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哥伦布日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哥倫布日"
+          }
+        }
+      }
+    },
     "Corpus Christi" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -365,6 +388,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "六月節"
+          }
+        }
+      }
+    },
+    "Labor Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Labor Day"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "劳动节"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "勞動節"
           }
         }
       }
@@ -917,6 +963,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "退伍軍人節"
+          }
+        }
+      }
+    },
+    "Washington's Birthday" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Washington's Birthday"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "华盛顿诞辰纪念日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "華盛頓誕辰紀念日"
           }
         }
       }
@@ -5590,6 +5659,29 @@
         }
       }
     },
+    "无该年度假期安排" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No holiday schedule for this year"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无该年度假期安排"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無該年度假期安排"
+          }
+        }
+      }
+    },
     "日历" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6000,6 +6092,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最多預排未來 60 天內的 28 次提醒，由已開啟鬧鐘均分。請在排程用完前開啟應用補充；未涵蓋年份不會自動排程。"
+          }
+        }
+      }
+    },
+    "月历只提示一次缺少年度假期安排；应响但未登记的提醒单独标为未排程。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The month view shows a single notice for missing annual holiday data and separately labels unregistered reminders as not scheduled."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月历只提示一次缺少年度假期安排；应响但未登记的提醒单独标为未排程。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月曆只提示一次缺少年度假期安排；應響但未登記的提醒單獨標為未排程。"
+          }
+        }
+      }
+    },
+    "未排程" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not scheduled"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未排程"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未排程"
           }
         }
       }
@@ -7154,6 +7292,29 @@
         }
       }
     },
+    "缺少年度假期安排时，日历仍显示中国大陆、香港、美国、德国及巴伐利亚州的常见节日名称。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When annual holiday schedules are unavailable, the calendar still shows common holiday names for mainland China, Hong Kong, the US, Germany, and Bavaria."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少年度假期安排时，日历仍显示中国大陆、香港、美国、德国及巴伐利亚州的常见节日名称。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少年度假期安排時，日曆仍顯示中國大陸、香港、美國、德國及巴伐利亞州的常見節日名稱。"
+          }
+        }
+      }
+    },
     "美国 · 联邦假日" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7288,6 +7449,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "假期不響，補班日響"
+          }
+        }
+      }
+    },
+    "节日名称仅供显示，不推断连休、补假或补班，也不改变闹钟排程。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holiday names are display only. They do not infer multi-day breaks, substitute holidays, or makeup workdays, and do not change alarm schedules."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "节日名称仅供显示，不推断连休、补假或补班，也不改变闹钟排程。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "節日名稱僅供顯示，不推斷連休、補假或補班，也不改變鬧鐘排程。"
           }
         }
       }

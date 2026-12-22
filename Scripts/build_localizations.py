@@ -44,6 +44,11 @@ Pro 体验|Pro 體驗|Preview Pro
 休息日也响铃|休息日也響鈴|Ring on rest days too
 沿用闹钟铃声|沿用鬧鐘鈴聲|Use the main alarm sound
 缺少假期数据，未排程|缺少假期資料，未排程|Not scheduled: holiday data unavailable
+无该年度假期安排|無該年度假期安排|No holiday schedule for this year
+缺少年度假期安排时，日历仍显示中国大陆、香港、美国、德国及巴伐利亚州的常见节日名称。|缺少年度假期安排時，日曆仍顯示中國大陸、香港、美國、德國及巴伐利亞州的常見節日名稱。|When annual holiday schedules are unavailable, the calendar still shows common holiday names for mainland China, Hong Kong, the US, Germany, and Bavaria.
+月历只提示一次缺少年度假期安排；应响但未登记的提醒单独标为未排程。|月曆只提示一次缺少年度假期安排；應響但未登記的提醒單獨標為未排程。|The month view shows a single notice for missing annual holiday data and separately labels unregistered reminders as not scheduled.
+节日名称仅供显示，不推断连休、补假或补班，也不改变闹钟排程。|節日名稱僅供顯示，不推斷連休、補假或補班，也不改變鬧鐘排程。|Holiday names are display only. They do not infer multi-day breaks, substitute holidays, or makeup workdays, and do not change alarm schedules.
+未排程|未排程|Not scheduled
 不是一次性闹钟的响铃日期|不是一次性鬧鐘的響鈴日期|Not the one-time alarm date
 时间已过，无响铃记录|時間已過，無響鈴記錄|Time passed; no ringing history is available
 按规则应响，但系统尚未登记|依規則應響，但系統尚未登記|Expected to ring, but not registered with the system
@@ -377,6 +382,9 @@ The day following Chung Yeung Festival|重阳节补假|重陽節補假
 The first weekday after Christmas Day|圣诞节翌日补假|聖誕節翌日補假
 New Year's Day|元旦|元旦
 Martin Luther King, Jr. Day|马丁·路德·金纪念日|馬丁·路德·金紀念日
+Washington's Birthday|华盛顿诞辰纪念日|華盛頓誕辰紀念日
+Labor Day|劳动节|勞動節
+Columbus Day|哥伦布日|哥倫布日
 Presidents Day|总统日|總統日
 Memorial Day|阵亡将士纪念日|陣亡將士紀念日
 Juneteenth National Independence Day|六月节|六月節
