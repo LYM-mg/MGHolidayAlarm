@@ -181,8 +181,9 @@ struct HolidayCalendarView: View {
         let badge = pending ? L10n.tr("未排程") : showBadge && (result.hasCoverage || manual) ? L10n.tr(result.isWorkday ? "班" : "休") : ""
         let term = Self.solarTerms[key]
         let holidayName = holiday?.name ?? fixedFestival(on: day)
-        let subtitle = holidayName.map { L10n.tr($0) } ?? term.map { L10n.tr($0) } ?? lunarLabel(day)
-        let subtitleColor: Color = holidayName != nil ? .red : term != nil ? .green : .secondary
+        let observance = calendarObservance(on: day)
+        let subtitle = (holidayName ?? observance ?? term).map { L10n.tr($0) } ?? lunarLabel(day)
+        let subtitleColor: Color = holidayName != nil ? .red : observance != nil ? .purple : term != nil ? .green : .secondary
         return Button { selected = day } label: {
             VStack(spacing: 3) {
                 HStack(spacing: 2) {
@@ -190,7 +191,7 @@ struct HolidayCalendarView: View {
                     if manual { Image(systemName: "pencil.circle.fill").font(.system(size: 8)) }
                 }
                 Text(subtitle).font(.system(size: 9)).multilineTextAlignment(.center)
-                    .lineLimit(holidayName != nil || term != nil ? 3 : 1)
+                    .lineLimit(holidayName != nil || observance != nil || term != nil ? 3 : 1)
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(isSelected ? Color.white.opacity(0.85) : subtitleColor)
                 Circle().fill(registered ? Color.orange : .clear).frame(width: 4, height: 4)
@@ -269,6 +270,34 @@ struct HolidayCalendarView: View {
             }
         }
         return nil
+    }
+
+    private func calendarObservance(on date: Date) -> String? {
+        let parts = calendar.dateComponents([.month, .day, .weekday, .weekdayOrdinal], from: date)
+        switch (parts.month, parts.day) {
+        case (2, 14): return "情人节"
+        case (3, 8): return "国际妇女节"
+        case (4, 1): return "愚人节"
+        case (10, 31): return "万圣夜"
+        case (12, 24): return "平安夜"
+        case (12, 31): return "跨年夜"
+        default: break
+        }
+        if parts.weekday == 1 {
+            if parts.month == 5 && parts.weekdayOrdinal == 2 { return "母亲节" }
+            if parts.month == 6 && parts.weekdayOrdinal == 3 && !template.regions.isDisjoint(with: [.cn, .hk, .us]) { return "父亲节" }
+        }
+        guard !template.regions.isDisjoint(with: [.cn, .hk]) else { return nil }
+        var lunar = Calendar(identifier: .chinese)
+        lunar.timeZone = calendar.timeZone
+        let lunarParts = lunar.dateComponents([.month, .day], from: date)
+        guard lunarParts.isLeapMonth != true else { return nil }
+        switch (lunarParts.month, lunarParts.day) {
+        case (1, 15): return "元宵节"
+        case (7, 7): return "七夕节"
+        case (9, 9): return "重阳节"
+        default: return nil
+        }
     }
 
     private func lunarLabel(_ date: Date) -> String {

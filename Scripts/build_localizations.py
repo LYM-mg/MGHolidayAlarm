@@ -333,6 +333,16 @@ error.audio|音频导入失败：%@|音訊匯入失敗：%@|Audio import failed:
 
 HOLIDAYS = """
 元旦|元旦|New Year’s Day
+情人节|情人節|Valentine’s Day
+国际妇女节|國際婦女節|International Women’s Day
+愚人节|愚人節|April Fools’ Day
+万圣夜|萬聖夜|Halloween
+平安夜|平安夜|Christmas Eve
+跨年夜|跨年夜|New Year’s Eve
+母亲节|母親節|Mother’s Day
+父亲节|父親節|Father’s Day
+元宵节|元宵節|Lantern Festival
+七夕节|七夕節|Qixi Festival
 春节|春節|Spring Festival
 清明节|清明節|Ching Ming Festival
 劳动节|勞動節|Labour Day
