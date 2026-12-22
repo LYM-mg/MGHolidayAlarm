@@ -15,6 +15,10 @@ Pro 体验|Pro 體驗|Preview Pro
 多地区、大小周、轮班、共享模板和分日铃声需要 Pro。|多地區、大小週、輪班、共享範本和分日鈴聲需要 Pro。|Multiple regions, alternating Saturdays, shift cycles, shared templates, and sounds by day type require Pro.
 免费版最多添加一个自定义铃声。|免費版最多新增一個自訂鈴聲。|Free supports one custom sound.
 设置新增免费版与 Pro 体验切换，不收费且保留现有数据。|設定新增免費版與 Pro 體驗切換，不收費且保留現有資料。|Switch between Free and Pro previews in Settings, without payment or loss of existing data.
+免费版最多新建 2 个闹钟，Pro 体验最多 8 个，并显示皇冠徽章。|免費版最多新增 2 個鬧鐘，Pro 體驗最多 8 個，並顯示皇冠徽章。|Free users can create up to 2 alarms. Pro Preview raises the limit to 8 and displays a crown badge.
+改进系统排程恢复：重启后可核对登记记录并重试取消。|改善系統排程復原：重新開啟應用程式後可核對登記記錄並重試取消。|Improved schedule recovery: reopening the app checks system registrations and retries pending cancellations.
+首页显示首个未登记日期及原因，并可直接重新同步。|首頁顯示首個未登記日期及原因，並可直接重新同步。|The alarm list shows the first missing reminder, explains why, and offers a resync button.
+保存和手动同步时显示居中加载指示器，设置页同步后显示结果。|儲存和手動同步時顯示置中的進度指示器，設定頁同步後顯示結果。|Saving and manual sync show a centered progress indicator. Settings shows the sync result when it finishes.
 暂无预计响铃|暫無預計響鈴|No expected alarm
 旧提醒未能取消|舊提醒未能取消|Could not cancel the previous reminder
 系统取消尚未确认，原提醒仍可能响铃。|系統取消尚未確認，原提醒仍可能響鈴。|Cancellation is not confirmed. Previous alarms may still ring.

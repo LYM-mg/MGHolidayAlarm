@@ -6,7 +6,13 @@ private struct ReleaseEntry: Identifiable {
     var highlights: [String]
 
     static let history = [
-        ReleaseEntry(id: "1.0.4", released: false, highlights: ["设置新增免费版与 Pro 体验切换，不收费且保留现有数据。"]),
+        ReleaseEntry(id: "1.0.4", released: false, highlights: [
+            "设置新增免费版与 Pro 体验切换，不收费且保留现有数据。",
+            "免费版最多新建 2 个闹钟，Pro 体验最多 8 个，并显示皇冠徽章。",
+            "改进系统排程恢复：重启后可核对登记记录并重试取消。",
+            "首页显示首个未登记日期及原因，并可直接重新同步。",
+            "保存和手动同步时显示居中加载指示器，设置页同步后显示结果。"
+        ]),
         ReleaseEntry(id: "1.0.3", released: true, highlights: [
             "闹钟列表显示下一次已登记提醒和最近的排程缺口。",
             "同步保留未变更的提醒，并报告部分失败。",
