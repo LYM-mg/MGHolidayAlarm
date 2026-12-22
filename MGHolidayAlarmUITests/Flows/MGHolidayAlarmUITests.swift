@@ -9,8 +9,16 @@ import XCTest
 
 final class MGHolidayAlarmUITests: XCTestCase {
     @MainActor
-    func testVacationRequiresSelectionAndClosesWithoutSaving() {
+    private func isolatedApp() -> XCUIApplication {
         let app = XCUIApplication()
+        app.launchEnvironment["UI_TEST_ISOLATE_ALARMS"] = "1"
+        return app
+    }
+
+    @MainActor
+    func testVacationRequiresSelectionAndClosesWithoutSaving() {
+        continueAfterFailure = false
+        let app = isolatedApp()
         app.launchEnvironment["UI_TEST_LANGUAGE"] = "en"
         app.launch()
         let vacation = app.buttons["openVacation"]
@@ -19,7 +27,8 @@ final class MGHolidayAlarmUITests: XCTestCase {
         vacation.tap()
         let save = app.buttons["saveVacation"]
         XCTAssertTrue(save.waitForExistence(timeout: 5))
-        if !app.buttons["removeVacation"].exists { XCTAssertFalse(save.isEnabled) }
+        XCTAssertFalse(app.buttons["removeVacation"].exists)
+        XCTAssertFalse(save.isEnabled)
         let close = app.buttons["closeVacation"]
         XCTAssertTrue(close.exists)
         close.tap()
@@ -30,7 +39,7 @@ final class MGHolidayAlarmUITests: XCTestCase {
     @MainActor
     func testLanguageAndAppearancePersist() {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = isolatedApp()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launchEnvironment["UI_TEST_LANGUAGE"] = "reset"
         app.launch()
@@ -77,7 +86,7 @@ final class MGHolidayAlarmUITests: XCTestCase {
     @MainActor
     private func exercise(language: String, calendarTitle: String, soundsTitle: String, minutes: String, badges: [String]) throws {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = isolatedApp()
         app.launchEnvironment["UI_TEST_LANGUAGE"] = language
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "en" ? "en_US" : language == "zh-Hant" ? "zh_TW" : "zh_CN"]
         app.launch()
@@ -135,7 +144,7 @@ final class MGHolidayAlarmUITests: XCTestCase {
     }
     private func waitUntilReady(_ element: XCUIElement) {
         let ready = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == true AND enabled == true AND hittable == true"), object: element)
-        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed, "Button did not become ready: \(element.debugDescription)")
     }
 
 }

@@ -7,13 +7,33 @@
 
 import SwiftUI
 import WidgetKit
+#if DEBUG
+import AlarmKit
+#endif
 
 struct ContentView: View {
-    @State private var store = AlarmStore()
+    @State private var store: AlarmStore
+    private let usesUITestStore: Bool
     @State private var selectedTab = 0
     @AppStorage(L10n.languageKey, store: L10n.preferences) private var language = "zh-Hans"
     @AppStorage(AppAppearance.storageKey) private var appearance = "system"
     @Environment(\.scenePhase) private var scenePhase
+
+    init() {
+        #if DEBUG
+        usesUITestStore = ProcessInfo.processInfo.environment["UI_TEST_ISOLATE_ALARMS"] == "1"
+        if usesUITestStore {
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent("ui-test-\(UUID()).json")
+            _store = State(initialValue: AlarmStore(fileURL: file, scheduler: AlarmScheduling(
+                authorization: { .denied }, requestAuthorization: {}, inventory: { [:] },
+                cancel: { _ in }, schedule: { _, _ in })))
+            return
+        }
+        #else
+        usesUITestStore = false
+        #endif
+        _store = State(initialValue: AlarmStore())
+    }
 
     var body: some View {
         @Bindable var store = store
@@ -31,8 +51,8 @@ struct ContentView: View {
         .alert(L10n.tr("需要注意"), isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })) {
             Button(L10n.tr("知道了")) { store.errorMessage = nil }
         } message: { Text(store.errorMessage ?? "") }
-        .task { await store.refresh(); await store.updateHolidays() }
-        .task { await store.observeSystemAlarms() }
+        .task { await store.refresh(); if !usesUITestStore { await store.updateHolidays() } }
+        .task { if !usesUITestStore { await store.observeSystemAlarms() } }
         .onChange(of: language) { _, _ in
             WidgetCenter.shared.reloadAllTimelines()
             Task { await store.refresh() }
@@ -42,7 +62,7 @@ struct ContentView: View {
             selectedTab = url.host == "calendar" ? 1 : 0
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await store.refresh(); await store.updateHolidays() } } else { store.stopPreview() }
+            if phase == .active { Task { await store.refresh(); if !usesUITestStore { await store.updateHolidays() } } } else { store.stopPreview() }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             Task { await store.refresh() }
