@@ -2811,6 +2811,29 @@
         }
       }
     },
+    "儿童节" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Children’s Day"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儿童节"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兒童節"
+          }
+        }
+      }
+    },
     "元宵节" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4789,6 +4812,52 @@
         }
       }
     },
+    "建党节" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPC Founding Day"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建党节"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建黨節"
+          }
+        }
+      }
+    },
+    "建军节" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Army Day"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建军节"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建軍節"
+          }
+        }
+      }
+    },
     "开发中" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5682,6 +5751,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "放假模式：依日期範圍暫停指定鬧鐘，結束後恢復原有規則。"
+          }
+        }
+      }
+    },
+    "教师节" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teachers’ Day"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "教师节"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "教師節"
           }
         }
       }
@@ -8925,6 +9017,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "霜降"
+          }
+        }
+      }
+    },
+    "青年节" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Youth Day"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "青年节"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "青年節"
           }
         }
       }

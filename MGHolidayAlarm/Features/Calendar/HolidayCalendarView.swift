@@ -274,6 +274,16 @@ struct HolidayCalendarView: View {
 
     private func calendarObservance(on date: Date) -> String? {
         let parts = calendar.dateComponents([.month, .day, .weekday, .weekdayOrdinal], from: date)
+        if template.regions.contains(.cn) {
+            switch (parts.month, parts.day) {
+            case (5, 4): return "青年节"
+            case (6, 1): return "儿童节"
+            case (7, 1): return "建党节"
+            case (8, 1): return "建军节"
+            case (9, 10): return "教师节"
+            default: break
+            }
+        }
         switch (parts.month, parts.day) {
         case (2, 14): return "情人节"
         case (3, 8): return "国际妇女节"

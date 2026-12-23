@@ -336,6 +336,11 @@ HOLIDAYS = """
 情人节|情人節|Valentine’s Day
 国际妇女节|國際婦女節|International Women’s Day
 愚人节|愚人節|April Fools’ Day
+青年节|青年節|Youth Day
+儿童节|兒童節|Children’s Day
+建党节|建黨節|CPC Founding Day
+建军节|建軍節|Army Day
+教师节|教師節|Teachers’ Day
 万圣夜|萬聖夜|Halloween
 平安夜|平安夜|Christmas Eve
 跨年夜|跨年夜|New Year’s Eve
